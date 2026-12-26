@@ -16,13 +16,13 @@ Make `dawmerge` a real Git merge driver and textconv, with persistent conflict s
 ## Files
 
 ```text
-src/ConflictResolutionEngine.Vcs/Git/GitProcess.cs GitDriverArgs.cs GitDriverCommand.cs GitInstaller.cs
+src/DAWMerge.Vcs/Git/GitProcess.cs GitDriverArgs.cs GitDriverCommand.cs GitInstaller.cs
    GitInstallOptions.cs GitInstallReport.cs GitAttributesBlock.cs GitTextConvCommand.cs
-src/ConflictResolutionEngine.Engine/ResolverService.cs ResolveModels.cs
-src/ConflictResolutionEngine.Core/State/StateLocationResolver.cs   (add git-dir resolution)
-src/ConflictResolutionEngine.Cli/Commands/MergeDriverCommand.cs GitCommands.cs ResolveCommand.cs
-tests/ConflictResolutionEngine.Tests/Fixtures/TempGitRepo.cs
-tests/ConflictResolutionEngine.Tests/Vcs/GitDriverTests.cs GitInstallerTests.cs GitEndToEndTests.cs ResolveFlowTests.cs
+src/DAWMerge.Engine/ResolverService.cs ResolveModels.cs
+src/DAWMerge.Core/State/StateLocationResolver.cs   (add git-dir resolution)
+src/DAWMerge.Cli/Commands/MergeDriverCommand.cs GitCommands.cs ResolveCommand.cs
+tests/DAWMerge.Tests/Fixtures/TempGitRepo.cs
+tests/DAWMerge.Tests/Vcs/GitDriverTests.cs GitInstallerTests.cs GitEndToEndTests.cs ResolveFlowTests.cs
 ```
 
 ## Design

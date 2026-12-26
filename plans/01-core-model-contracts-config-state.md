@@ -17,7 +17,7 @@ Define the format-independent vocabulary every other project compiles against: e
 ## Files
 
 ```text
-src/ConflictResolutionEngine.Core/
+src/DAWMerge.Core/
   Model/EntityKind.cs EntityId.cs EntityPath.cs ContentHash.cs FieldValue.cs FieldValueComparer.cs
         ValueUnit.cs FieldDescriptor.cs NativeLocator.cs ProjectEntity.cs ProjectGraph.cs
         ProjectGraphBuilder.cs GraphAdvisory.cs TimelineProjection.cs
@@ -75,7 +75,7 @@ src/ConflictResolutionEngine.Core/
 - `MergeStateStore(stateDirectory)`: `Save`, `Load`, `TryLoad`, `List`, `FindLatest(projectPath)`, `Delete`, `SaveInputs(id, base, ours, theirs)` / `ReadInputs(id)` under `<stateDir>/<id>/inputs/{base,ours,theirs}.bin`, `StatePath(id)`. `StateLocationResolver.Resolve(repoRoot, explicitDir)` → explicit dir, else `<repoRoot>/.dawmerge/state` (git-dir resolution is added in step 10).
 - `DawmergeJsonContext`: camelCase, no indentation by default, `WhenWritingNull`; converters emit lower-case hex for hashes and `{ "kind": "number", "value": 0.5, "unit": "linearGain", "raw": "0.5" }` for `FieldValue`.
 
-## Tests (`tests/ConflictResolutionEngine.Tests/Core/`)
+## Tests (`tests/DAWMerge.Tests/Core/`)
 
 - `ModelTests.cs` — `ContentHash` hex round-trip; `EntityPath` keys/depth; `FieldValueComparer` tolerant vs exact; `ProjectGraphBuilder` rejects orphan children, duplicates, cycles, dangling references; `TimelineProjection` equality.
 - `ConfigLoaderTests.cs` — defaults; file overrides; env overrides file; CLI overrides env; unknown property → warning; malformed JSON / bad enum → `ConfigException` with path.
@@ -84,7 +84,7 @@ src/ConflictResolutionEngine.Core/
 
 ## Gate
 
-`dotnet build ConflictResolutionEngine.slnx -c Release` and `dotnet test --solution ConflictResolutionEngine.slnx -c Release --no-build`.
+`dotnet build DAWMerge.slnx -c Release` and `dotnet test --solution DAWMerge.slnx -c Release --no-build`.
 
 ## Done when
 

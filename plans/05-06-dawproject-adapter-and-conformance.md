@@ -15,13 +15,13 @@ Step 5: implement the open, schema-backed DAWproject adapter — the reference a
 ## Files
 
 ```text
-src/ConflictResolutionEngine.Formats/DawProject/DawProjectAdapter.cs DawProjectCodec.cs DawProjectSchema.cs
+src/DAWMerge.Formats/DawProject/DawProjectAdapter.cs DawProjectCodec.cs DawProjectSchema.cs
    DawProjectLifter.cs DawProjectPluginStateExtractor.cs DawProjectTimelineProjector.cs
-src/ConflictResolutionEngine.Formats/AdapterRegistry.cs            (extended: register dawproject)
-tests/ConflictResolutionEngine.Tests/Fixtures/DawProjectFixtureBuilder.cs
-tests/ConflictResolutionEngine.Tests/Formats/DawProjectAdapterTests.cs
-tests/ConflictResolutionEngine.Tests/Formats/FormatAdapterConformanceTests.cs
-tests/ConflictResolutionEngine.Tests/Formats/DerivedConformanceTests.cs
+src/DAWMerge.Formats/AdapterRegistry.cs            (extended: register dawproject)
+tests/DAWMerge.Tests/Fixtures/DawProjectFixtureBuilder.cs
+tests/DAWMerge.Tests/Formats/DawProjectAdapterTests.cs
+tests/DAWMerge.Tests/Formats/FormatAdapterConformanceTests.cs
+tests/DAWMerge.Tests/Formats/DerivedConformanceTests.cs
 ```
 
 ## Step 5 design

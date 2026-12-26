@@ -1,4 +1,4 @@
-# dawmerge (`ConflictResolutionEngine`)
+# dawmerge (`DAWMerge`)
 
 `dawmerge` is a local-first, headless .NET 10 CLI that semantically three-way-merges native DAW
 project files (Ableton `.als`, REAPER `.rpp`, DAWproject `.dawproject`), introspects plugin state
@@ -16,11 +16,11 @@ workflows. Zero network code, zero runtime NuGet dependencies, synthetic fixture
 ## Build, test, publish
 
 ```powershell
-dotnet build ConflictResolutionEngine.slnx -c Release
-dotnet test  --solution ConflictResolutionEngine.slnx -c Release --no-build
+dotnet build DAWMerge.slnx -c Release
+dotnet test  --solution DAWMerge.slnx -c Release --no-build
 
 # self-contained single-file Windows build (framework-dependent: drop -r/--self-contained)
-dotnet publish src/ConflictResolutionEngine.Cli -c Release -r win-x64 --self-contained true `
+dotnet publish src/DAWMerge.Cli -c Release -r win-x64 --self-contained true `
   -p:PublishSingleFile=true -p:PublishReadyToRun=true -o artifacts/win-x64
 artifacts/win-x64/dawmerge.exe --version
 ```

@@ -16,7 +16,7 @@ from a repository, and (opt-in) loads allowlisted CLAP plugins. Attackers may co
 
 ## Checklist
 
-### ZIP containers (`src/ConflictResolutionEngine.Native/Text/ZipProjectDocument.cs`)
+### ZIP containers (`src/DAWMerge.Native/Text/ZipProjectDocument.cs`)
 
 - [x] Entry count cap (`DefaultMaxEntries = 10_000`).
 - [x] Per-entry and total uncompressed size caps (`DefaultMaxEntryUncompressed = 512 MiB`,
@@ -28,7 +28,7 @@ from a repository, and (opt-in) loads allowlisted CLAP plugins. Attackers may co
       duplicate entry names throw `FormatException` (`NormalizeEntryName`).
 - [x] Deterministic re-encode (`DeterministicZipWriter`) preserves untouched entries.
 
-### State payloads (`src/ConflictResolutionEngine.PluginState/**`, `src/ConflictResolutionEngine.Native/Encoding/**`)
+### State payloads (`src/DAWMerge.PluginState/**`, `src/DAWMerge.Native/Encoding/**`)
 
 - [x] Hex/base64/zlib/gzip decoding is bounded by configuration: `PluginProbeConfig.MaxStateBytes`
       (default 64 MiB) and per-layer caps in the sniffer; every codec has explicit size limits.
@@ -68,7 +68,7 @@ from a repository, and (opt-in) loads allowlisted CLAP plugins. Attackers may co
       a temporary workspace, and writes only inside its workspace.
 - [x] `DAWMERGE_PLUGIN_PROBE=1` only flips the mode; it never widens the allowlist.
 - [x] The probe protocol is JSON files with size caps; no network, no shell.
-### HTML report (`src/ConflictResolutionEngine.Audio/Report/HtmlReportWriter.cs`)
+### HTML report (`src/DAWMerge.Audio/Report/HtmlReportWriter.cs`)
 
 - [x] `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; media-src data:">`.
 - [x] No executable scripts; the model is embedded as a non-executable
@@ -108,7 +108,7 @@ from a repository, and (opt-in) loads allowlisted CLAP plugins. Attackers may co
 - [x] No runtime NuGet packages; the only package is test-only `xunit.v3` 4.0.4 (Apache-2.0)
       (`Guards/PermissiveDependencyGuardTests`).
 - [x] No third-party DLL references; no forbidden binaries/SDKs (`Guards/NoForbiddenBinariesTests`).
-- [x] `dotnet list tests/ConflictResolutionEngine.Tests/ConflictResolutionEngine.Tests.csproj package --vulnerable`
+- [x] `dotnet list tests/DAWMerge.Tests/DAWMerge.Tests.csproj package --vulnerable`
       run on 2026-12-26: *"has no vulnerable packages given the current sources"*.
 - [x] `THIRD_PARTY_NOTICES.md` lists xunit.v3 (test-only) and the vendored MIT CLAP headers.
 - [x] Lock files (`packages.lock.json`) committed; CI restores with `--locked-mode`.

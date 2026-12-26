@@ -18,7 +18,7 @@ Byte-faithful native document primitives for the v1 containers — XML (`.als`, 
 ## Files
 
 ```text
-src/ConflictResolutionEngine.Native/
+src/DAWMerge.Native/
   Text/LosslessXmlDocument.cs XmlElementNode.cs XmlAttributeNode.cs LosslessXmlParser.cs XmlTextWriter.cs
   Text/LosslessChunkDocument.cs RppChunkNode.cs RppStructNode.cs LosslessChunkParser.cs
   Text/ZipProjectDocument.cs DeterministicZipWriter.cs
@@ -55,7 +55,7 @@ src/ConflictResolutionEngine.Native/
 - `HexLinesCodec.Decode(string)` / `Encode(byte[] data, int wrapChars = 48, string indent = "")` (upper-case hex, Live style); `Base64LinesCodec.Decode(IEnumerable<string>)` / `Encode(data, lineWidth, indent)`; whitespace ignored on decode, invalid characters throw `FormatException`.
 - `AtomicFile.WriteAllBytes/WriteAllText` (UTF-8 no BOM): temp file `.<name>.dawmerge.tmp.<guid>` in the target directory → `File.Move(temp, path, overwrite: true)`, temp removed on failure. `TempWorkspace.Create(prefix)` → `IDisposable` directory under `Path.GetTempPath()/dawmerge/<prefix>-<guid>`. `PathSafety.EnsureUnder(root, candidate)` rejects rooted paths, `..`, and symlink escapes (checks `LinkTarget`).
 
-## Tests (`tests/ConflictResolutionEngine.Tests/Native/`)
+## Tests (`tests/DAWMerge.Tests/Native/`)
 
 - `LosslessXmlRoundTripTests.cs` — no-op encode byte-identical for: declarations, single/double-quoted attributes, self-closing tags, comments, CDATA, mixed content, numeric entities, tabs/CRLF, `ProcessorState`-style hex blocks; splice overlap/bounds/wrong-stream throw; DOCTYPE/ENTITY rejected; `Reindent` keeps text.
 - `LosslessChunkParserTests.cs` — nested `<TRACK>`/`<FXCHAIN>`/`<VST>`/`<ITEM>`; quoted and backtick params; trailing `<`/`+` headers; `ParamSpans` point at exact tokens; no-op encode byte-identical; unbalanced input errors carry line numbers.

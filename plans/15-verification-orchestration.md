@@ -18,15 +18,15 @@ Connect merge state, stems, preview renders and CLAP renders into verdicts a mus
 ## Files
 
 ```text
-src/ConflictResolutionEngine.Engine/VerificationService.cs VerificationScopeBuilder.cs PreviewInvariantChecker.cs
+src/DAWMerge.Engine/VerificationService.cs VerificationScopeBuilder.cs PreviewInvariantChecker.cs
    AudioEquivalencePolicy.cs PluginRenderProbe.cs TestStimulus.cs VerificationModels.cs
-src/ConflictResolutionEngine.Engine/MergeOrchestrator.cs           (add IVerificationHook step)
-src/ConflictResolutionEngine.PluginState/Clap/ClapProbeSession.cs  (render operation: activate/process/deactivate)
-src/ConflictResolutionEngine.PluginState/Clap/ClapProbeProtocol.cs (render request/response)
-src/ConflictResolutionEngine.Cli/Commands/VerifyCommand.cs
-tests/ConflictResolutionEngine.Tests/Verify/VerificationScopeBuilderTests.cs AudioEquivalencePolicyTests.cs
+src/DAWMerge.Engine/MergeOrchestrator.cs           (add IVerificationHook step)
+src/DAWMerge.PluginState/Clap/ClapProbeSession.cs  (render operation: activate/process/deactivate)
+src/DAWMerge.PluginState/Clap/ClapProbeProtocol.cs (render request/response)
+src/DAWMerge.Cli/Commands/VerifyCommand.cs
+tests/DAWMerge.Tests/Verify/VerificationScopeBuilderTests.cs AudioEquivalencePolicyTests.cs
    PreviewInvariantCheckerTests.cs PostBounceVerificationTests.cs VerificationServiceTests.cs
-tests/ConflictResolutionEngine.Tests/Vcs/DriverVerificationTests.cs
+tests/DAWMerge.Tests/Vcs/DriverVerificationTests.cs
 ```
 
 ## Design
@@ -94,7 +94,7 @@ tests/ConflictResolutionEngine.Tests/Vcs/DriverVerificationTests.cs
 - Unsupported layouts (no audio outputs, instrument stimulus without a note port) → null + reason `render-unsupported`; the scope falls back to stems/preview/pending.
 - `TestStimulus` owns the deterministic signal and MIDI definitions; `PluginRenderProbe` reuses `IClapProbeClient`.
 
-## Tests (`tests/ConflictResolutionEngine.Tests/Verify/`)
+## Tests (`tests/DAWMerge.Tests/Verify/`)
 
 - `VerificationScopeBuilderTests.cs` — scopes per conflict and auto-resolution; window padding; missing timeline → finding; cap.
 - `AudioEquivalencePolicyTests.cs` — table of classifications × kinds × trust levels × config flag; structural kinds never auto-resolved; preview never trusted; evidence refs recorded.

@@ -14,10 +14,10 @@ Decode `.rpp` text chunks into a lossless tree, lift the project/track/FX/item/M
 ## Files
 
 ```text
-src/ConflictResolutionEngine.Formats/Reaper/ReaperRppAdapter.cs RppCodec.cs RppSchema.cs RppLifter.cs
+src/DAWMerge.Formats/Reaper/ReaperRppAdapter.cs RppCodec.cs RppSchema.cs RppLifter.cs
    RppNoiseFields.cs RppPluginChunkCodec.cs RppMidiCodec.cs RppGuid.cs RppNativeDigest.cs
-tests/ConflictResolutionEngine.Tests/Fixtures/RppFixtureBuilder.cs
-tests/ConflictResolutionEngine.Tests/Formats/ReaperAdapterTests.cs
+tests/DAWMerge.Tests/Fixtures/RppFixtureBuilder.cs
+tests/DAWMerge.Tests/Formats/ReaperAdapterTests.cs
 ```
 
 ## Design

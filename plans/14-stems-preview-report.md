@@ -16,15 +16,15 @@ Give humans ears and the verifier audio sources: a content-addressed stem store 
 ## Files
 
 ```text
-src/ConflictResolutionEngine.Audio/Stems/StemManifest.cs StemEntry.cs StemStore.cs StemLocator.cs StemKey.cs
-src/ConflictResolutionEngine.Audio/Render/IMediaResolver.cs FileMediaResolver.cs ZipMediaResolver.cs
+src/DAWMerge.Audio/Stems/StemManifest.cs StemEntry.cs StemStore.cs StemLocator.cs StemKey.cs
+src/DAWMerge.Audio/Render/IMediaResolver.cs FileMediaResolver.cs ZipMediaResolver.cs
    PreviewRenderer.cs TimelineMixer.cs ToneSynth.cs SnippetBuilder.cs
-src/ConflictResolutionEngine.Audio/Report/AcousticReportModel.cs HtmlReportWriter.cs SvgChart.cs SnippetEmbedder.cs
-src/ConflictResolutionEngine.Engine/StemsService.cs ReportService.cs
-src/ConflictResolutionEngine.Cli/Commands/AudioCommands.cs HearCommand.cs ReportCommand.cs
-tests/ConflictResolutionEngine.Tests/Audio/StemStoreTests.cs PreviewRendererTests.cs ToneSynthTests.cs
+src/DAWMerge.Audio/Report/AcousticReportModel.cs HtmlReportWriter.cs SvgChart.cs SnippetEmbedder.cs
+src/DAWMerge.Engine/StemsService.cs ReportService.cs
+src/DAWMerge.Cli/Commands/AudioCommands.cs HearCommand.cs ReportCommand.cs
+tests/DAWMerge.Tests/Audio/StemStoreTests.cs PreviewRendererTests.cs ToneSynthTests.cs
    SnippetAndReportTests.cs
-tests/ConflictResolutionEngine.Tests/Cli/AudioVerbTests.cs
+tests/DAWMerge.Tests/Cli/AudioVerbTests.cs
 ```
 
 ## Design

@@ -16,12 +16,12 @@ Bring the same merge, state and verification machinery to Perforce Helix Core wi
 ## Files
 
 ```text
-src/ConflictResolutionEngine.Vcs/Perforce/PerforceClient.cs P4ResolveParser.cs P4ResolveService.cs
+src/DAWMerge.Vcs/Perforce/PerforceClient.cs P4ResolveParser.cs P4ResolveService.cs
    P4TriggerService.cs P4OutputModels.cs P4ResolveRequest.cs P4ResolveReport.cs
-src/ConflictResolutionEngine.Engine/ResolverService.cs            (--p4-accept branch)
-src/ConflictResolutionEngine.Cli/Commands/P4Commands.cs
-tests/ConflictResolutionEngine.Tests/Fixtures/FakeP4Shim.cs
-tests/ConflictResolutionEngine.Tests/Vcs/P4ResolveTests.cs P4TriggerTests.cs P4ResolveParserTests.cs
+src/DAWMerge.Engine/ResolverService.cs            (--p4-accept branch)
+src/DAWMerge.Cli/Commands/P4Commands.cs
+tests/DAWMerge.Tests/Fixtures/FakeP4Shim.cs
+tests/DAWMerge.Tests/Vcs/P4ResolveTests.cs P4TriggerTests.cs P4ResolveParserTests.cs
 ```
 
 ## Design

@@ -1,0 +1,15 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/DAWMerge.Core/DAWMerge.Core.csproj" />
+    <Project Path="src/DAWMerge.Native/DAWMerge.Native.csproj" />
+    <Project Path="src/DAWMerge.PluginState/DAWMerge.PluginState.csproj" />
+    <Project Path="src/DAWMerge.Formats/DAWMerge.Formats.csproj" />
+    <Project Path="src/DAWMerge.Audio/DAWMerge.Audio.csproj" />
+    <Project Path="src/DAWMerge.Engine/DAWMerge.Engine.csproj" />
+    <Project Path="src/DAWMerge.Vcs/DAWMerge.Vcs.csproj" />
+    <Project Path="src/DAWMerge.Cli/DAWMerge.Cli.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/DAWMerge.Tests/DAWMerge.Tests.csproj" />
+  </Folder>
+</Solution>

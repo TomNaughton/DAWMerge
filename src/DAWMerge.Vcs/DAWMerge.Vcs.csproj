@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\DAWMerge.Core\DAWMerge.Core.csproj" />
+    <ProjectReference Include="..\DAWMerge.Native\DAWMerge.Native.csproj" />
+    <ProjectReference Include="..\DAWMerge.Engine\DAWMerge.Engine.csproj" />
+  </ItemGroup>
+
+</Project>

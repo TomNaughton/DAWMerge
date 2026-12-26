@@ -16,13 +16,13 @@ Decide, for three lifted `ProjectGraph`s (base, ours, theirs), what the merged g
 ## Files
 
 ```text
-src/ConflictResolutionEngine.Core/Merge/MergeContext.cs MergeOptions.cs MergeResult.cs MergeOperations.cs EntitySnapshot.cs
+src/DAWMerge.Core/Merge/MergeContext.cs MergeOptions.cs MergeResult.cs MergeOperations.cs EntitySnapshot.cs
    EntityMatcher.cs FieldMerger.cs SequenceMerger.cs PolicyGlob.cs PolicySet.cs PolicyResolver.cs
    CoverageVerifier.cs ReferenceIntegrityChecker.cs DeterministicId.cs MergeConflictFactory.cs
    DecisionApplier.cs MergeStats.cs ThreeWayMergeEngine.cs FieldMergeDecision.cs SequenceMergeResult.cs
-src/ConflictResolutionEngine.Core/Conflicts/Conflict.cs ResolutionOption.cs ResolutionAction.cs
+src/DAWMerge.Core/Conflicts/Conflict.cs ResolutionOption.cs ResolutionAction.cs
    ConflictResolution.cs AutoResolution.cs AcousticScope.cs PluginStateEvidence.cs
-tests/ConflictResolutionEngine.Tests/Core/EntityMatcherTests.cs FieldMergerTests.cs SequenceMergerTests.cs
+tests/DAWMerge.Tests/Core/EntityMatcherTests.cs FieldMergerTests.cs SequenceMergerTests.cs
    PolicyResolverTests.cs CoverageVerifierTests.cs ReferenceIntegrityTests.cs MergeConflictFactoryTests.cs
    DecisionApplierTests.cs ThreeWayMergeEngineTests.cs
 ```
@@ -96,7 +96,7 @@ tests/ConflictResolutionEngine.Tests/Core/EntityMatcherTests.cs FieldMergerTests
 6. `MergeStats`: added/removed/modified/moved entities, fields merged, conflicts by kind, auto-resolutions by rule.
 7. `DecisionApplier` with `MergeContext.Decisions`; set `Status`.
 
-## Tests (`tests/ConflictResolutionEngine.Tests/Core/`)
+## Tests (`tests/DAWMerge.Tests/Core/`)
 
 - `EntityMatcherTests.cs` — base/ours/theirs triples; add/add; no fuzzy pairing across different ids; child-of-added-parent captured in snapshot only.
 - `FieldMergerTests.cs` — shortcut rules; every strategy; tolerant numeric equality; plugin hook outcome mapping with a fake `IPluginStateMergeHook`; hook absent → opaque conflict.

@@ -15,13 +15,13 @@ Decode `.als` (gzip XML), lift the well-defined Live 12 subset into a `ProjectGr
 ## Files
 
 ```text
-src/ConflictResolutionEngine.Formats/Ableton/AbletonAlsAdapter.cs AlsCodec.cs AlsSchema.cs AlsFieldLocator.cs
+src/DAWMerge.Formats/Ableton/AbletonAlsAdapter.cs AlsCodec.cs AlsSchema.cs AlsFieldLocator.cs
    AlsLifter.cs AlsNoiseFields.cs AlsPluginStateExtractor.cs AlsNativeDigest.cs
-src/ConflictResolutionEngine.Core/Diff/SemanticDiff.cs EntityChange.cs FieldChange.cs DiffSummary.cs
+src/DAWMerge.Core/Diff/SemanticDiff.cs EntityChange.cs FieldChange.cs DiffSummary.cs
    DiffOptions.cs SemanticDiffer.cs SemanticTextProjection.cs
-tests/ConflictResolutionEngine.Tests/Fixtures/AlsFixtureBuilder.cs
-tests/ConflictResolutionEngine.Tests/Formats/AbletonAdapterTests.cs
-tests/ConflictResolutionEngine.Tests/Core/SemanticDifferTests.cs
+tests/DAWMerge.Tests/Fixtures/AlsFixtureBuilder.cs
+tests/DAWMerge.Tests/Formats/AbletonAdapterTests.cs
+tests/DAWMerge.Tests/Core/SemanticDifferTests.cs
 ```
 
 ## Design

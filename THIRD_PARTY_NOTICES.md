@@ -4,7 +4,7 @@
 
 ## Test-only dependencies
 
-- **xunit.v3** 4.0.4 — Apache License 2.0. Used only by `tests/ConflictResolutionEngine.Tests`.
+- **xunit.v3** 4.0.4 — Apache License 2.0. Used only by `tests/DAWMerge.Tests`.
 
 ## Vendored source
 

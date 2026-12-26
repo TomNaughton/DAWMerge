@@ -17,15 +17,15 @@ Interpret plugin-state blobs only through documented structures: decode text enc
 ## Files
 
 ```text
-src/ConflictResolutionEngine.PluginState/Envelope/EnvelopeSniffer.cs StateEnvelope.cs BlobTextDecoder.cs
+src/DAWMerge.PluginState/Envelope/EnvelopeSniffer.cs StateEnvelope.cs BlobTextDecoder.cs
    Vst3/Vst3PresetContainer.cs Vst3PresetParser.cs Vst3ChunkIds.cs Vst3PresetIntrospector.cs Vst3ChunkUnionMerger.cs
    Text/IParameterMapCodec.cs ParameterSnapshot.cs JsonStateCodec.cs XmlStateCodec.cs TextCodecIntrospector.cs
    Diff/ParameterDelta.cs StateDiff.cs PluginStateDiffer.cs
    Merge/PluginStateMerger.cs PluginChunkUnion.cs PluginCodecEditMerger.cs ParameterMergeResult.cs
-src/ConflictResolutionEngine.Engine/PluginStateMergeService.cs
-tests/ConflictResolutionEngine.Tests/PluginState/EnvelopeSnifferTests.cs Vst3PresetContainerTests.cs
+src/DAWMerge.Engine/PluginStateMergeService.cs
+tests/DAWMerge.Tests/PluginState/EnvelopeSnifferTests.cs Vst3PresetContainerTests.cs
    PluginStateDifferTests.cs JsonStateCodecTests.cs XmlStateCodecTests.cs PluginStateMergerTests.cs
-tests/ConflictResolutionEngine.Tests/Fixtures/PluginStateFixtureBuilder.cs
+tests/DAWMerge.Tests/Fixtures/PluginStateFixtureBuilder.cs
 ```
 
 ## Design
@@ -82,7 +82,7 @@ Returns `PluginStateMergeResult` with `Evidence(Method, BaseToOurs, BaseToTheirs
 - Implements `IPluginStateMergeHook`; holds the pipeline (`EnvelopeSniffer` → VST3 chunks / text codecs / CLAP probe when allowed) and maps issue codes to `ConflictKind` + resolution options (`opaque.*` → `ours`, `theirs`; `residual.*` → `ours`, `theirs`, plus `merged-blob` when a resynthesised blob exists; `nonparametric.change` → `ours`, `theirs`).
 - Builds `PluginStateConflictEvidence` and fills `PluginStateChange` for `SemanticDiffer` (`--params` shows parameter deltas).
 
-## Tests (`tests/ConflictResolutionEngine.Tests/PluginState/`)
+## Tests (`tests/DAWMerge.Tests/PluginState/`)
 
 - `EnvelopeSnifferTests` — hex→bytes; hex→zlib→payload; base64→gzip; single-entry zip; JSON/XML/VST3 sniffing; depth cap; invalid encodings keep raw bytes; deterministic `EncodingChain`.
 - `Vst3PresetContainerTests` — canonical round-trip; truncated/overlapping/oversized/count>128/non-`VST3` inputs rejected without throwing; union merge vs same-chunk conflict; new-chunk ordering; chunk hashes.

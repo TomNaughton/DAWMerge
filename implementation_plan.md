@@ -1,4 +1,4 @@
-# Implementation Plan — `dawmerge` (`ConflictResolutionEngine`)
+# Implementation Plan — `dawmerge` (`DAWMerge`)
 
 **Goal:** build `dawmerge`, a local-first, headless .NET 10 CLI that semantically three-way-merges native DAW project files (Ableton `.als`, REAPER `.rpp`, DAWproject `.dawproject`), introspects plugin state without binary reverse engineering, verifies merges acoustically, and runs inside Git and Perforce workflows.
 
@@ -87,8 +87,8 @@ Grouped files: **5+6** (the conformance suite is only meaningful once all three 
 ## Global gates (run before every commit)
 
 ```powershell
-dotnet build ConflictResolutionEngine.slnx -c Release
-dotnet test  --solution ConflictResolutionEngine.slnx -c Release --no-build
+dotnet build DAWMerge.slnx -c Release
+dotnet test  --solution DAWMerge.slnx -c Release --no-build
 ```
 
 Optional, only when changing the native test plugin: `pwsh tests/native/ClapTestPlugin/build.ps1` (skipped on machines without CMake/MSVC).

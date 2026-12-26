@@ -1,0 +1,47 @@
+{
+  "version": 2,
+  "dependencies": {
+    "net10.0": {
+      "dawmerge.audio": {
+        "type": "Project",
+        "dependencies": {
+          "DAWMerge.Core": "[0.1.0, )",
+          "DAWMerge.Native": "[0.1.0, )"
+        }
+      },
+      "dawmerge.core": {
+        "type": "Project"
+      },
+      "dawmerge.engine": {
+        "type": "Project",
+        "dependencies": {
+          "DAWMerge.Audio": "[0.1.0, )",
+          "DAWMerge.Core": "[0.1.0, )",
+          "DAWMerge.Formats": "[0.1.0, )",
+          "DAWMerge.Native": "[0.1.0, )",
+          "DAWMerge.PluginState": "[0.1.0, )"
+        }
+      },
+      "dawmerge.formats": {
+        "type": "Project",
+        "dependencies": {
+          "DAWMerge.Core": "[0.1.0, )",
+          "DAWMerge.Native": "[0.1.0, )"
+        }
+      },
+      "dawmerge.native": {
+        "type": "Project",
+        "dependencies": {
+          "DAWMerge.Core": "[0.1.0, )"
+        }
+      },
+      "dawmerge.pluginstate": {
+        "type": "Project",
+        "dependencies": {
+          "DAWMerge.Core": "[0.1.0, )",
+          "DAWMerge.Native": "[0.1.0, )"
+        }
+      }
+    }
+  }
+}

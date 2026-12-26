@@ -20,9 +20,9 @@ Step 17 closes the gap between "the features work" and "a team can rely on it": 
 ## Files
 
 ```text
-src/ConflictResolutionEngine.Engine/DoctorService.cs DoctorReport.cs
-src/ConflictResolutionEngine.Core/Config/DawmergeErrorCodes.cs
-src/ConflictResolutionEngine.Cli/Commands/DoctorCommand.cs ConfigCommand.cs StateCommands.cs
+src/DAWMerge.Engine/DoctorService.cs DoctorReport.cs
+src/DAWMerge.Core/Config/DawmergeErrorCodes.cs
+src/DAWMerge.Cli/Commands/DoctorCommand.cs ConfigCommand.cs StateCommands.cs
 docs/SPEC.md docs/ARCHITECTURE.md docs/FORMATS.md docs/PLUGIN_STATE.md docs/ACOUSTIC_VERIFICATION.md
 docs/VCS_INTEGRATION.md docs/SECURITY.md docs/ROADMAP.md docs/config.schema.json
 docs/adr/0003-coverage-invariant-native-digest.md 0004-no-vst3-sdk-clap-first.md
@@ -77,7 +77,7 @@ Each check: `Name`, `Status { Ok, Warn, Fail }`, `Detail`.
 
 ### Packaging, CI, docs
 
-- Publish: `dotnet publish src/ConflictResolutionEngine.Cli -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:PublishReadyToRun=true -o artifacts/win-x64` → `dawmerge.exe`; optional `linux-x64` and framework-dependent builds; version from `Directory.Build.props` (`InformationalVersion`).
+- Publish: `dotnet publish src/DAWMerge.Cli -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:PublishReadyToRun=true -o artifacts/win-x64` → `dawmerge.exe`; optional `linux-x64` and framework-dependent builds; version from `Directory.Build.props` (`InformationalVersion`).
 - `.github/workflows/ci.yml`: matrix `windows-latest`, `ubuntu-latest`: setup-dotnet `10.0.x` → `dotnet restore --locked-mode` → build → test (native CLAP plugin skipped automatically unless its binary exists; an optional Linux job builds it with cmake + gcc) → guard tests always.
 - Docs: `README.md` quick start (install driver → merge → resolve → hear → verify → commit; the Perforce equivalent), command reference derived from the `OptionSpec` tables, limitations copied from the master plan's non-goals; `FORMATS.md` lists lifted fields and noise lists per adapter; `ACOUSTIC_VERIFICATION.md` states exactly what can and cannot be verified; `VCS_INTEGRATION.md` includes the recorded `P4MERGE` spike result.
 
@@ -114,5 +114,5 @@ Recorded in `docs/ROADMAP.md`. Entry criteria for every item: a public format/sp
 
 ## Gate
 
-`dotnet build` / `dotnet test` plus `dotnet run --project src/ConflictResolutionEngine.Cli -- doctor --json` on a bootstrapped temp repo (expect `ok: true`, exit 0).
+`dotnet build` / `dotnet test` plus `dotnet run --project src/DAWMerge.Cli -- doctor --json` on a bootstrapped temp repo (expect `ok: true`, exit 0).
 

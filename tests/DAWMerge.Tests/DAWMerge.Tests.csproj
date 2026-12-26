@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+    <NoWarn>$(NoWarn);CA1707</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\DAWMerge.Core\DAWMerge.Core.csproj" />
+    <ProjectReference Include="..\..\src\DAWMerge.Native\DAWMerge.Native.csproj" />
+    <ProjectReference Include="..\..\src\DAWMerge.PluginState\DAWMerge.PluginState.csproj" />
+    <ProjectReference Include="..\..\src\DAWMerge.Formats\DAWMerge.Formats.csproj" />
+    <ProjectReference Include="..\..\src\DAWMerge.Audio\DAWMerge.Audio.csproj" />
+    <ProjectReference Include="..\..\src\DAWMerge.Engine\DAWMerge.Engine.csproj" />
+    <ProjectReference Include="..\..\src\DAWMerge.Vcs\DAWMerge.Vcs.csproj" />
+    <ProjectReference Include="..\..\src\DAWMerge.Cli\DAWMerge.Cli.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+</Project>
