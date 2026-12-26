@@ -1,0 +1,5 @@
+# Funding links shown in the repository sidebar ("Sponsor").
+# Replace `TomNaughton` with the account that has GitHub Sponsors enabled, or add other targets
+# under `custom:` (for example an invoicing/consulting page for paid integration work).
+github:
+  - TomNaughton

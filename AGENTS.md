@@ -26,12 +26,15 @@
 - `Guards/PermissiveDependencyGuardTests.cs` — the only `PackageReference` is `xunit.v3` in the test project, no third-party `Reference Include` to DLLs, `Directory.Packages.props` contains only `xunit.v3`.
 - `Guards/NoForbiddenBinariesTests.cs` — no `ffmpeg`, `ffprobe`, `vst3sdk`, `JUCE` in `src/**`; every `System.Diagnostics.Process` use lives in an allowlisted file (`Vcs/Git/GitProcess.cs`, `Vcs/Perforce/PerforceClient.cs`, `PluginState/Clap/ClapProbeSession.cs`, `Engine/PluginRenderProbe.cs`, `Cli/Commands/HearCommand.cs`, `Cli/Commands/ReportCommand.cs`).
 - `Guards/AdrAndDocsTests.cs` — `AGENTS.md` states every invariant and protocol; every plan file referenced from `implementation_plan.md` exists.
+- `Guards/LicenceGuardTests.cs` — the root `LICENSE` is Apache-2.0 and carries no copyleft or source-available marker; `NOTICE`, `CONTRIBUTING.md` (DCO sign-off), `.github/FUNDING.yml` and `docs/adr/0007-project-licence-apache-2-0.md` exist and the README links them.
 
 Note: this file names forbidden dependencies in documentation only; the guard test scans `src/**`, which must never mention them.
 
 ## Licence allowlist
 
 Permitted: MIT, Apache-2.0, BSD-2-Clause, BSD-3-Clause, ISC. Forbidden: GPL, LGPL, AGPL, SSPL, and any runtime NuGet package. Test-only dependency: `xunit.v3` 4.0.4 (Apache-2.0). Vendored source: CLAP headers (MIT), added in step 12 and recorded in `THIRD_PARTY_NOTICES.md`.
+
+The project itself is licensed **Apache-2.0** (`LICENSE`, `NOTICE`): open source, no CLA, contributions accepted under Apache-2.0 section 5 with DCO 1.1 sign-off (`git commit -s`, enforced by the `dco` CI job) — see ADR 0007 and `CONTRIBUTING.md`. Commercial value is paid integration/support work and sponsorship, never a licence key or a closed merge path. Every commit on a branch that will be offered upstream must carry `Signed-off-by:`.
 
 ## Synthetic fixtures only
 
@@ -58,4 +61,7 @@ Optional, only when changing the native test plugin: `pwsh tests/native/ClapTest
 - [plans/](plans/) — one execution plan per step (`00-bootstrap.md` … `17-18-hardening-packaging-backlog.md`); execute in order.
 - [docs/adr/0001-dotnet10-cli-zero-runtime-deps.md](docs/adr/0001-dotnet10-cli-zero-runtime-deps.md) — .NET 10 CLI with zero runtime NuGet dependencies.
 - [docs/adr/0002-lossless-text-splice-patching.md](docs/adr/0002-lossless-text-splice-patching.md) — lossless native text with span splices.
+- [docs/adr/0007-project-licence-apache-2-0.md](docs/adr/0007-project-licence-apache-2-0.md) — Apache-2.0 project licence, no CLA, DCO sign-off, support/sponsorship funding.
+- [LICENSE](LICENSE) / [NOTICE](NOTICE) — Apache License 2.0 and project attribution.
+- [CONTRIBUTING.md](CONTRIBUTING.md) — ground rules, verification gate, DCO sign-off, security reporting.
 - [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) — third-party licences.
