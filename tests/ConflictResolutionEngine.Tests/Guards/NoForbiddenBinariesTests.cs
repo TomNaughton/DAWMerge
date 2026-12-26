@@ -8,11 +8,16 @@ public sealed class NoForbiddenBinariesTests
 {
     private static readonly string[] ForbiddenTokens = ["ffmpeg", "ffprobe", "vst3sdk", "JUCE"];
 
+    private const string ProjectPrefix = "ConflictResolutionEngine.";
+
     private static readonly string[] ProcessAllowlist =
     [
         "Vcs/Git/GitProcess.cs",
+        "ConflictResolutionEngine.Vcs/Git/GitProcess.cs",
         "Vcs/Perforce/PerforceClient.cs",
-        "PluginState/Clap/ClapProbeSession.cs",
+        "ConflictResolutionEngine.Vcs/Perforce/PerforceClient.cs",
+        "ConflictResolutionEngine.PluginState/Clap/ClapProbeSession.cs",
+        "ConflictResolutionEngine.PluginState/Clap/ProcessClapProbeClient.cs",
         "Engine/PluginRenderProbe.cs",
         "Cli/Commands/HearCommand.cs",
         "Cli/Commands/ReportCommand.cs",
@@ -65,6 +70,19 @@ public sealed class NoForbiddenBinariesTests
                 || relativePath.EndsWith("/" + entry, StringComparison.OrdinalIgnoreCase))
             {
                 return true;
+            }
+
+            // Entries may omit the "ConflictResolutionEngine." project prefix, so
+            // "ConflictResolutionEngine.Cli/Commands/HearCommand.cs" matches
+            // "Cli/Commands/HearCommand.cs" as well.
+            var slash = relativePath.IndexOf('/', StringComparison.Ordinal);
+            if (slash > 0 && relativePath.StartsWith(ProjectPrefix, StringComparison.OrdinalIgnoreCase))
+            {
+                var stripped = relativePath[ProjectPrefix.Length..];
+                if (stripped.Equals(entry, StringComparison.OrdinalIgnoreCase))
+                {
+                    return true;
+                }
             }
         }
 

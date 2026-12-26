@@ -2,9 +2,13 @@ namespace ConflictResolutionEngine.Cli;
 
 public static class Program
 {
-    public static int Main(string[] args)
+    public static async Task<int> Main(string[] args)
     {
-        _ = args;
-        return 0;
+        var host = new CliHost(
+            Console.Out,
+            Console.Error,
+            Console.In,
+            stdoutIsConsole: !Console.IsOutputRedirected);
+        return await host.RunAsync(args, CancellationToken.None).ConfigureAwait(false);
     }
 }

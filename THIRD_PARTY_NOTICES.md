@@ -8,4 +8,7 @@
 
 ## Vendored source
 
-- CLAP headers (MIT) — entry added in step 12.
+- **CLAP headers** 1.2.6 (subset) — MIT License, Copyright (c) 2022 Alexandre Bique. Vendored under
+  `third_party/clap` (LICENSE, include/clap/**); only the C ABI surface dawmerge mirrors and uses
+  (entry, plugin factory, plugin, host, state, params, events, streams, process, audio buffers).
+  No CLAP SDK code is linked; plugins are loaded only by the isolated probe worker in tests.

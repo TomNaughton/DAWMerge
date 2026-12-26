@@ -8,6 +8,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\ConflictResolutionEngine.Core\ConflictResolutionEngine.Core.csproj" />
+    <ProjectReference Include="..\ConflictResolutionEngine.Native\ConflictResolutionEngine.Native.csproj" />
     <ProjectReference Include="..\ConflictResolutionEngine.Engine\ConflictResolutionEngine.Engine.csproj" />
   </ItemGroup>
 
