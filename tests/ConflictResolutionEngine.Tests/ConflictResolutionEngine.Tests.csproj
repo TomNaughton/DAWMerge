@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+    <NoWarn>$(NoWarn);CA1707</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\ConflictResolutionEngine.Core\ConflictResolutionEngine.Core.csproj" />
+    <ProjectReference Include="..\..\src\ConflictResolutionEngine.Native\ConflictResolutionEngine.Native.csproj" />
+    <ProjectReference Include="..\..\src\ConflictResolutionEngine.PluginState\ConflictResolutionEngine.PluginState.csproj" />
+    <ProjectReference Include="..\..\src\ConflictResolutionEngine.Formats\ConflictResolutionEngine.Formats.csproj" />
+    <ProjectReference Include="..\..\src\ConflictResolutionEngine.Audio\ConflictResolutionEngine.Audio.csproj" />
+    <ProjectReference Include="..\..\src\ConflictResolutionEngine.Engine\ConflictResolutionEngine.Engine.csproj" />
+    <ProjectReference Include="..\..\src\ConflictResolutionEngine.Vcs\ConflictResolutionEngine.Vcs.csproj" />
+    <ProjectReference Include="..\..\src\ConflictResolutionEngine.Cli\ConflictResolutionEngine.Cli.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\ConflictResolutionEngine.Core\ConflictResolutionEngine.Core.csproj" />
+    <ProjectReference Include="..\ConflictResolutionEngine.Native\ConflictResolutionEngine.Native.csproj" />
+    <ProjectReference Include="..\ConflictResolutionEngine.Formats\ConflictResolutionEngine.Formats.csproj" />
+    <ProjectReference Include="..\ConflictResolutionEngine.PluginState\ConflictResolutionEngine.PluginState.csproj" />
+    <ProjectReference Include="..\ConflictResolutionEngine.Audio\ConflictResolutionEngine.Audio.csproj" />
+  </ItemGroup>
+
+</Project>
