@@ -173,7 +173,8 @@
         "type": "Project",
         "dependencies": {
           "ConflictResolutionEngine.Core": "[0.1.0, )",
-          "ConflictResolutionEngine.Engine": "[0.1.0, )"
+          "ConflictResolutionEngine.Engine": "[0.1.0, )",
+          "ConflictResolutionEngine.Native": "[0.1.0, )"
         }
       },
       "dawmerge": {
