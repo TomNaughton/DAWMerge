@@ -12,6 +12,7 @@ workflows. Zero network code, zero runtime NuGet dependencies, synthetic fixture
 - Git/Perforce: [docs/VCS_INTEGRATION.md](docs/VCS_INTEGRATION.md) · Security: [docs/SECURITY.md](docs/SECURITY.md)
 - Roadmap: [docs/ROADMAP.md](docs/ROADMAP.md) · Config schema: [docs/config.schema.json](docs/config.schema.json)
 - ADRs: [docs/adr/](docs/adr/) · Third-party notices: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)
+- Licence: [LICENSE](LICENSE) · Contributing: [CONTRIBUTING.md](CONTRIBUTING.md)
 
 ## Build, test, publish
 
@@ -111,8 +112,21 @@ Layout: `<stateDir>/<id>/{state.json,inputs/{base,ours,theirs}.bin,report.html,s
   linear audio-clip subset, and opt-in CLAP renders. WAV/RF64 only; no warp/stretch/resampling.
 - No cloud sync, telemetry, auto-update, or network code anywhere in `src/**`.
 
-## Licences
+## Licence and support
+
+`dawmerge` is open source under the [Apache License 2.0](LICENSE). There is no commercial edition,
+no per-seat fee and no licence key: use it, embed it in a pipeline, or ship it internally or
+commercially as the licence allows. `NOTICE` carries the project attribution and
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) lists the third-party components.
+
+- **Contributing** — [CONTRIBUTING.md](CONTRIBUTING.md): DCO sign-off (`git commit -s`), Conventional
+  Commits, the verification gate, and the invariants the guard tests enforce.
+- **Support** — paid integration help is available on request: Git merge-driver rollout, Perforce
+  `change-content` trigger setup, pipeline and stem-store wiring, and DAW-format adapter work.
+- **Sponsorship** — format churn (`.als`, `.rpp`, `.dawproject` change with every DAW release) is
+  the main maintenance cost; the sponsor link lives in the repository sidebar
+  (`.github/FUNDING.yml`).
+- **Why this licence** — [docs/adr/0007-project-licence-apache-2-0.md](docs/adr/0007-project-licence-apache-2-0.md).
 
 Permissive licences only: MIT, Apache-2.0, BSD-2/3-Clause, ISC. Runtime dependencies: none. Test
-dependency: `xunit.v3` 4.0.4 (Apache-2.0). Vendored source: CLAP headers (MIT). See
-[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+dependency: `xunit.v3` 4.0.4 (Apache-2.0). Vendored source: CLAP headers (MIT).
