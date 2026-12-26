@@ -95,8 +95,8 @@ Optional, only when changing the native test plugin: `pwsh tests/native/ClapTest
 
 ## Progress
 
-- [ ] 0 Bootstrap · [ ] 1 Core · [ ] 2 Native · [ ] 3 Ableton · [ ] 4 REAPER · [ ] 5+6 DAWproject + conformance
-- [ ] 7 Merge engine · [ ] 8 Patchers + self-check · [ ] 9 CLI · [ ] 10 Git · [ ] 11 Plugin state · [ ] 12 CLAP probe
-- [ ] 13 Audio · [ ] 14 Stems/preview/report · [ ] 15 Verification · [ ] 16 Perforce · [ ] 17+18 Hardening + backlog
+- [x] 0 Bootstrap · [x] 1 Core · [x] 2 Native · [x] 3 Ableton · [x] 4 REAPER · [x] 5+6 DAWproject + conformance
+- [x] 7 Merge engine · [x] 8 Patchers + self-check · [x] 9 CLI · [x] 10 Git · [x] 11 Plugin state · [x] 12 CLAP probe
+- [x] 13 Audio · [x] 14 Stems/preview/report · [x] 15 Verification · [x] 16 Perforce · [x] 17+18 Hardening + backlog
 
 

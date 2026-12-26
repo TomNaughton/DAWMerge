@@ -1,0 +1,174 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dawmerge.invalid/config.schema.json",
+  "title": "dawmerge repository configuration",
+  "description": "Schema for .dawmerge/config.json. Every property corresponds one-to-one to a property of DawmergeConfig (ConflictResolutionEngine.Core.Config); ConfigLoader validates the same values by hand so that Core needs no JSON Schema library.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "description": "Optional path or URL to this schema, written by 'dawmerge config init'; ignored by ConfigLoader."
+    },
+    "adapters": { "$ref": "#/$defs/adapters" },
+    "mergePolicy": { "$ref": "#/$defs/mergePolicy" },
+    "pluginProbe": { "$ref": "#/$defs/pluginProbe" },
+    "audio": { "$ref": "#/$defs/audio" },
+    "driver": { "$ref": "#/$defs/driver" },
+    "perforce": { "$ref": "#/$defs/perforce" },
+    "report": { "$ref": "#/$defs/report" }
+  },
+  "$defs": {
+    "adapters": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Adapter options: formats disabled for this repository and extra opaque-format globs.",
+      "properties": {
+        "disabledFormats": {
+          "type": "array",
+          "items": { "type": "string" },
+          "default": [],
+          "description": "Format ids disabled for this repository (ableton.als, reaper.rpp, dawproject)."
+        },
+        "opaqueGlobs": {
+          "type": "array",
+          "items": { "type": "string" },
+          "default": [],
+          "description": "Extra globs treated as opaque binary project files (conflict-only mode)."
+        }
+      }
+    },
+    "mergePolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Merge policy options.",
+      "properties": {
+        "rules": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/mergePolicyRule" },
+          "default": [],
+          "description": "Ordered policy rules applied to entity/field paths."
+        },
+        "allowSequenceMerge": { "type": "boolean", "default": true },
+        "allowAudioEquivalence": { "type": "boolean", "default": false }
+      }
+    },
+    "mergePolicyRule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["match", "strategy"],
+      "description": "One merge policy rule: a path glob, a strategy and an optional priority.",
+      "properties": {
+        "match": { "type": "string", "description": "Policy glob, for example tracks/[Track]/devices/[Device]#plugin.state." },
+        "strategy": {
+          "type": "string",
+          "enum": ["threeWay", "preferOurs", "preferTheirs", "preferLarger", "preferSmaller", "ignore", "reject"],
+          "description": "MergeStrategy value (matched case-insensitively)."
+        },
+        "priority": { "type": "integer", "default": 0 }
+      }
+    },
+    "pluginProbe": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "CLAP plugin probe settings; off by default.",
+      "properties": {
+        "mode": {
+          "type": "string",
+          "enum": ["off", "allowlist"],
+          "default": "off",
+          "description": "Plugin probe mode (matched case-insensitively)."
+        },
+        "allowedPlugins": {
+          "type": "array",
+          "items": { "type": "string" },
+          "default": [],
+          "description": "Allowlisted plugin ids or binary paths; every binary must live under an OS plugin root."
+        },
+        "timeoutSeconds": { "type": "integer", "minimum": 1, "default": 10 },
+        "maxStateBytes": { "type": "integer", "minimum": 1, "default": 67108864 },
+        "allowResynthesis": { "type": "boolean", "default": false },
+        "bindings": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/pluginProbeBinding" },
+          "default": []
+        }
+      }
+    },
+    "pluginProbeBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["deviceMatch"],
+      "description": "Maps a device display-path glob to a CLAP plugin id and binary path.",
+      "properties": {
+        "deviceMatch": { "type": "string", "description": "Non-empty glob matched against the device display path." },
+        "pluginId": { "type": ["string", "null"] },
+        "binaryPath": { "type": ["string", "null"], "description": "Absolute CLAP binary path; must resolve inside an OS plugin root." }
+      }
+    },
+    "audio": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Audio analysis, verification and preview rendering options.",
+      "properties": {
+        "sampleRate": { "type": "integer", "minimum": 1, "default": 48000 },
+        "bitDepth": { "type": "integer", "minimum": 1, "default": 24 },
+        "nullTestThresholdDb": { "type": "number", "default": -60.0 },
+        "generateSnippets": { "type": "boolean", "default": true },
+        "snippetSeconds": { "type": "number", "exclusiveMinimum": 0, "default": 12.0 },
+        "maxSnippets": { "type": "integer", "minimum": 1, "default": 64 },
+        "mode": {
+          "type": "string",
+          "enum": ["stems", "stems+preview"],
+          "default": "stems",
+          "description": "Audio source mode (matched case-insensitively)."
+        },
+        "enablePreviewInvariants": { "type": "boolean", "default": true },
+        "autoResolveAudioEquivalent": { "type": "boolean", "default": false },
+        "maxScopes": { "type": "integer", "minimum": 1, "default": 32 },
+        "scopePaddingSeconds": { "type": "number", "minimum": 0, "default": 1.0 },
+        "pluginRender": { "type": "boolean", "default": false },
+        "pluginRenderSeconds": { "type": "number", "exclusiveMinimum": 0, "default": 2.0 }
+      }
+    },
+    "driver": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Git merge driver options.",
+      "properties": {
+        "fallback": {
+          "type": "string",
+          "enum": ["ours", "binary"],
+          "default": "ours",
+          "description": "Fallback when both sides changed a file the driver cannot handle (matched case-insensitively)."
+        },
+        "runVerification": { "type": "boolean", "default": false },
+        "allowPluginProbe": { "type": "boolean", "default": false },
+        "writeReport": { "type": "boolean", "default": true }
+      }
+    },
+    "perforce": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Perforce integration options.",
+      "properties": {
+        "p4Executable": { "type": "string", "minLength": 1, "default": "p4" },
+        "timeoutSeconds": { "type": "integer", "minimum": 1, "default": 30 },
+        "triggerEnabled": { "type": "boolean", "default": false },
+        "acceptYoursAfterApply": { "type": "boolean", "default": true },
+        "useMergeTool": { "type": "boolean", "default": false }
+      }
+    },
+    "report": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "HTML report options.",
+      "properties": {
+        "includeAudio": { "type": "boolean", "default": true },
+        "embedAudioAsDataUri": { "type": "boolean", "default": true },
+        "outputDirectory": { "type": ["string", "null"], "default": null },
+        "maxEmbeddedSnippets": { "type": "integer", "minimum": 1, "default": 8 }
+      }
+    }
+  }
+}

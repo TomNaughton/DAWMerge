@@ -1,0 +1,72 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: "true"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "true"
+
+jobs:
+  build-test:
+    name: build and test (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Restore (locked)
+        run: dotnet restore ConflictResolutionEngine.slnx --locked-mode
+
+      - name: Build
+        run: dotnet build ConflictResolutionEngine.slnx -c Release --no-restore
+
+      - name: Test
+        run: dotnet test --solution ConflictResolutionEngine.slnx -c Release --no-build
+
+      - name: Guard tests
+        run: dotnet test --solution ConflictResolutionEngine.slnx -c Release --no-build --filter-namespace ConflictResolutionEngine.Tests.Guards
+
+  native-clap-linux:
+    name: native CLAP test plugin (ubuntu-latest)
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Install build tools
+        run: sudo apt-get update && sudo apt-get install -y cmake gcc
+
+      - name: Build synthetic CLAP test plugin
+        run: |
+          cmake -S tests/native/ClapTestPlugin -B tests/native/ClapTestPlugin/build -DCMAKE_BUILD_TYPE=Release
+          cmake --build tests/native/ClapTestPlugin/build --config Release
+
+      - name: Restore (locked)
+        run: dotnet restore ConflictResolutionEngine.slnx --locked-mode
+
+      - name: Build
+        run: dotnet build ConflictResolutionEngine.slnx -c Release --no-restore
+
+      - name: Test (includes native CLAP tests when the plugin binary exists)
+        run: dotnet test --solution ConflictResolutionEngine.slnx -c Release --no-build
