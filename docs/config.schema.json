@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://dawmerge.invalid/config.schema.json",
   "title": "dawmerge repository configuration",
-  "description": "Schema for .dawmerge/config.json. Every property corresponds one-to-one to a property of DawmergeConfig (ConflictResolutionEngine.Core.Config); ConfigLoader validates the same values by hand so that Core needs no JSON Schema library.",
+  "description": "Schema for .dawmerge/config.json. Every property corresponds one-to-one to a property of DawmergeConfig (DAWMerge.Core.Config); ConfigLoader validates the same values by hand so that Core needs no JSON Schema library.",
   "type": "object",
   "additionalProperties": false,
   "properties": {

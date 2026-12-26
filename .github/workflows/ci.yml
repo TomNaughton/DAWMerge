@@ -30,16 +30,16 @@ jobs:
           dotnet-version: 10.0.x
 
       - name: Restore (locked)
-        run: dotnet restore ConflictResolutionEngine.slnx --locked-mode
+        run: dotnet restore DAWMerge.slnx --locked-mode
 
       - name: Build
-        run: dotnet build ConflictResolutionEngine.slnx -c Release --no-restore
+        run: dotnet build DAWMerge.slnx -c Release --no-restore
 
       - name: Test
-        run: dotnet test --solution ConflictResolutionEngine.slnx -c Release --no-build
+        run: dotnet test --solution DAWMerge.slnx -c Release --no-build
 
       - name: Guard tests
-        run: dotnet test --solution ConflictResolutionEngine.slnx -c Release --no-build --filter-namespace ConflictResolutionEngine.Tests.Guards
+        run: dotnet test --solution DAWMerge.slnx -c Release --no-build --filter-namespace DAWMerge.Tests.Guards
 
   native-clap-linux:
     name: native CLAP test plugin (ubuntu-latest)
@@ -63,10 +63,10 @@ jobs:
           cmake --build tests/native/ClapTestPlugin/build --config Release
 
       - name: Restore (locked)
-        run: dotnet restore ConflictResolutionEngine.slnx --locked-mode
+        run: dotnet restore DAWMerge.slnx --locked-mode
 
       - name: Build
-        run: dotnet build ConflictResolutionEngine.slnx -c Release --no-restore
+        run: dotnet build DAWMerge.slnx -c Release --no-restore
 
       - name: Test (includes native CLAP tests when the plugin binary exists)
-        run: dotnet test --solution ConflictResolutionEngine.slnx -c Release --no-build
+        run: dotnet test --solution DAWMerge.slnx -c Release --no-build

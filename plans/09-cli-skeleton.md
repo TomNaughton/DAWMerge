@@ -15,11 +15,11 @@ Turn the library-level orchestrator into the real `dawmerge` executable: argumen
 ## Files
 
 ```text
-src/ConflictResolutionEngine.Cli/Program.cs CliHost.cs ArgReader.cs ExitCodes.cs CliUsageException.cs
+src/DAWMerge.Cli/Program.cs CliHost.cs ArgReader.cs ExitCodes.cs CliUsageException.cs
    Output/TextOutput.cs Output/JsonOutput.cs Output/ConsoleTable.cs
    Commands/MergeCommand.cs DiffCommand.cs TextConvCommand.cs
-   ConflictResolutionEngine.Cli.csproj  (AssemblyName=dawmerge, RootNamespace=ConflictResolutionEngine.Cli)
-tests/ConflictResolutionEngine.Tests/Cli/CliContractTests.cs CliHarness.cs
+   DAWMerge.Cli.csproj  (AssemblyName=dawmerge, RootNamespace=DAWMerge.Cli)
+tests/DAWMerge.Tests/Cli/CliContractTests.cs CliHarness.cs
 ```
 
 ## Design
@@ -37,7 +37,7 @@ tests/ConflictResolutionEngine.Tests/Cli/CliContractTests.cs CliHarness.cs
 - `dawmerge merge --base <f> --ours <f> --theirs <f> --out <f> [--name <rel>] [--decisions <json>] [--json] [--no-state] [--allow-plugin-probe] [--repo <dir>]` — runs `MergeOrchestrator.Run`; state in `<repo>/.dawmerge/state` unless `--no-state`; prints status, auto-resolution count, conflicts table, state id. Exit 0 clean/auto-resolved, 1 conflicts, 3 unsupported/corrupt, 2 usage.
 - `dawmerge diff <left> <right> [--json] [--summary] [--params]` — decodes and lifts both; formats must match, otherwise `diff-format-mismatch` (exit 2). Human output groups by entity with `+`/`-`/`~`/`>` markers; `--json` emits `SemanticDiff`.
 - `dawmerge textconv <path>` — prints `SemanticTextProjection.Format(graph)`; Git passes a temp file path. Unsupported or corrupt input prints `dawmerge: unsupported format (<name>)` and exits 0 so `git diff` keeps working.
-- `--version` prints `dawmerge <InformationalVersion> (ConflictResolutionEngine)`.
+- `--version` prints `dawmerge <InformationalVersion> (DAWMerge)`.
 
 ### Output helpers
 
@@ -51,7 +51,7 @@ tests/ConflictResolutionEngine.Tests/Cli/CliContractTests.cs CliHarness.cs
 
 ## Gate
 
-`dotnet build` / `dotnet test`; `dotnet run --project src/ConflictResolutionEngine.Cli -- --help` and `--version` work from a clean build.
+`dotnet build` / `dotnet test`; `dotnet run --project src/DAWMerge.Cli -- --help` and `--version` work from a clean build.
 
 ## Done when
 

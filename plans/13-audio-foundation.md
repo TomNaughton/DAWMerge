@@ -17,12 +17,12 @@ Every signal-level primitive the verification pillar needs, with no external aud
 ## Files
 
 ```text
-src/ConflictResolutionEngine.Audio/Wav/WavSampleFormat.cs WavFormat.cs WavInfo.cs WavReader.cs WavWriter.cs
+src/DAWMerge.Audio/Wav/WavSampleFormat.cs WavFormat.cs WavInfo.cs WavReader.cs WavWriter.cs
    Rf64Writer.cs AudioBuffer.cs
-src/ConflictResolutionEngine.Audio/Analysis/Fft.cs SignalAligner.cs NullTest.cs LoudnessMeter.cs TruePeakMeter.cs
+src/DAWMerge.Audio/Analysis/Fft.cs SignalAligner.cs NullTest.cs LoudnessMeter.cs TruePeakMeter.cs
    SpectrumAnalyzer.cs DropoutDetector.cs ClippingDetector.cs DeltaClassifier.cs AcousticDeltaAnalyzer.cs DeltaThresholds.cs
-tests/ConflictResolutionEngine.Tests/Fixtures/WavFixtureBuilder.cs TestSignals.cs
-tests/ConflictResolutionEngine.Tests/Audio/WavReaderWriterTests.cs FftTests.cs SignalAlignerTests.cs NullTestTests.cs
+tests/DAWMerge.Tests/Fixtures/WavFixtureBuilder.cs TestSignals.cs
+tests/DAWMerge.Tests/Audio/WavReaderWriterTests.cs FftTests.cs SignalAlignerTests.cs NullTestTests.cs
    LoudnessMeterTests.cs TruePeakMeterTests.cs SpectrumAnalyzerTests.cs DropoutClippingTests.cs
    DeltaClassifierTests.cs AcousticDeltaAnalyzerTests.cs
 ```
@@ -81,7 +81,7 @@ Ordered rules (first match wins), thresholds from `DeltaThresholds` (defaults mi
 
 `AcousticDeltaAnalyzer.Analyze(reference, candidate, options)` runs null test → loudness of both → spectrum → dropouts → clipping → classifier and returns `DeltaAnalysis` with `Reasons` (machine-readable strings + display text).
 
-## Tests (`tests/ConflictResolutionEngine.Tests/Audio/`)
+## Tests (`tests/DAWMerge.Tests/Audio/`)
 
 - `WavReaderWriterTests` — round-trip for all five formats; header parsing incl. extensible and RF64 `ds64`; `ReadRegion`; missing `data` throws; `SourcePcmHash` set only for whole unmodified reads; writer 24-bit rounding/clamping.
 - `FftTests` — against naive DFT; round-trip; cross-correlation of known shifts.

@@ -218,7 +218,7 @@ State and inputs live under `<repo>/.git/dawmerge/state/s-10cadb2419ce/` after t
 
 ### End-to-end automated coverage
 
-`tests/ConflictResolutionEngine.Tests/Vcs/GitEndToEndTests.cs` runs the same loop against the system
+`tests/DAWMerge.Tests/Vcs/GitEndToEndTests.cs` runs the same loop against the system
 `git` (skipping with a clear message only when `git --version` fails) for synthetic `.als`, `.rpp`
 and `.dawproject` fixtures:
 
@@ -314,7 +314,7 @@ installed in this environment (no `p4` here), so no `p4-merge` environment hook 
 
 ### Automated coverage
 
-`tests/ConflictResolutionEngine.Tests/Vcs/P4ResolveTests.cs` and `P4TriggerTests.cs` run without a
+`tests/DAWMerge.Tests/Vcs/P4ResolveTests.cs` and `P4TriggerTests.cs` run without a
 Perforce installation through `Fixtures/FakeP4Shim.cs`: a temp directory with `p4.cmd` (Windows) or
 `p4` (POSIX) invoking a PowerShell shim that maps argv patterns to canned stdout/stderr/exit codes
 and printed bytes from `scenario.json` and logs every call to `invocations.log`. Tests assert, for

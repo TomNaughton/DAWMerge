@@ -1,4 +1,4 @@
-# AGENTS.md — dawmerge (`ConflictResolutionEngine`)
+# AGENTS.md — dawmerge (`DAWMerge`)
 
 `dawmerge` is a local-first, headless .NET 10 CLI that semantically three-way-merges native DAW project files (Ableton `.als`, REAPER `.rpp`, DAWproject `.dawproject`), introspects plugin state without binary reverse engineering, verifies merges acoustically, and runs inside Git and Perforce workflows. The master index is [implementation_plan.md](implementation_plan.md).
 
@@ -14,7 +14,7 @@
 
 ## Stack and conventions
 
-- .NET 10 (`net10.0`), solution `ConflictResolutionEngine.slnx`, Central Package Management (`Directory.Packages.props`), `Nullable=enable`, `ImplicitUsings=enable`, `LangVersion=latest`, `TreatWarningsAsErrors=true`, `Deterministic=true`, `AnalysisLevel=latest-recommended`, `RestorePackagesWithLockFile=true` (commit `packages.lock.json`), `global.json` pins SDK `10.0.100` (`rollForward: latestFeature`) and the `Microsoft.Testing.Platform` test runner.
+- .NET 10 (`net10.0`), solution `DAWMerge.slnx`, Central Package Management (`Directory.Packages.props`), `Nullable=enable`, `ImplicitUsings=enable`, `LangVersion=latest`, `TreatWarningsAsErrors=true`, `Deterministic=true`, `AnalysisLevel=latest-recommended`, `RestorePackagesWithLockFile=true` (commit `packages.lock.json`), `global.json` pins SDK `10.0.100` (`rollForward: latestFeature`) and the `Microsoft.Testing.Platform` test runner.
 - `sealed` by default, records for immutable DTOs, file-scoped namespaces, required accessibility modifiers, sorted usings (System first), final newline, UTF-8.
 - Pass `CancellationToken` through async APIs.
 - Layering (no upward references): `Core` (no deps) ← `Native` ← `Formats`, `PluginState`, `Audio`; `Engine` sits on Core/Native/Formats/PluginState/Audio; `Vcs` on Core/Engine; `Cli` on everything. `Core` never references `Native`, formats, plugin state, audio, `System.IO.Compression` or `System.Xml`.
@@ -40,8 +40,8 @@ Never commit real client DAW projects, real audio, or third-party plugin binarie
 ## Verification gate (run before every commit)
 
 ```powershell
-dotnet build ConflictResolutionEngine.slnx -c Release
-dotnet test --solution ConflictResolutionEngine.slnx -c Release --no-build
+dotnet build DAWMerge.slnx -c Release
+dotnet test --solution DAWMerge.slnx -c Release --no-build
 ```
 
 Optional, only when changing the native test plugin: `pwsh tests/native/ClapTestPlugin/build.ps1` (skipped on machines without CMake/MSVC).

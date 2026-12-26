@@ -20,7 +20,7 @@ Turn the empty folder into a green .NET 10 solution that already enforces the pr
 | `global.json` | SDK `10.0.100`, `rollForward: latestFeature`, `"test": { "runner": "Microsoft.Testing.Platform" }` |
 | `Directory.Build.props` | `net10.0`, `Nullable enable`, `ImplicitUsings enable`, `LangVersion latest`, `TreatWarningsAsErrors true`, `Deterministic true`, `ContinuousIntegrationBuild` when `CI=true`, `AnalysisLevel latest-recommended`, `RestorePackagesWithLockFile true`, `Version 0.1.0` |
 | `Directory.Packages.props` | Central Package Management; only `PackageVersion Include="xunit.v3" Version="4.0.4"` |
-| `ConflictResolutionEngine.slnx` | `/src/` folder with the 8 projects, `/tests/` folder with the test project (XML solution format, same as CodeAlias) |
+| `DAWMerge.slnx` | `/src/` folder with the 8 projects, `/tests/` folder with the test project (XML solution format, same as CodeAlias) |
 | `.gitignore` | `bin/ obj/ artifacts/ TestResults/ .vs/ .idea/ *.user *.suo`, `.dawmerge/audio/blobs/`, `.dawmerge/state/`, `.dawmerge-state/`, `tests/native/**/build/` |
 | `.editorconfig` | UTF-8, 4 spaces C#, file-scoped namespaces, accessibility modifiers required, sorted usings, final newline |
 | `AGENTS.md` | The seven invariants, gates, branch/commit protocol, licence allowlist, synthetic fixtures only, doc map |
@@ -31,20 +31,20 @@ Turn the empty folder into a green .NET 10 solution that already enforces the pr
 
 ## Projects and references
 
-Create each with `dotnet new classlib -n <Name>` (CLI: `dotnet new console`), strip the template class, add to `ConflictResolutionEngine.slnx`:
+Create each with `dotnet new classlib -n <Name>` (CLI: `dotnet new console`), strip the template class, add to `DAWMerge.slnx`:
 
 | Project (`src/…`) | References | Notes |
 |---|---|---|
-| `ConflictResolutionEngine.Core` | — | Pure model/diff/merge/conflicts/config/state/abstractions; no I/O packages |
-| `ConflictResolutionEngine.Native` | Core | Lossless XML/chunk/ZIP docs, gzip/zlib/hex/base64 codecs, `AtomicFile`, `TempWorkspace` |
-| `ConflictResolutionEngine.PluginState` | Core, Native | Envelopes, VST3 `.vstpreset` container, JSON/XML codecs, CLAP probe, state differ/merger |
-| `ConflictResolutionEngine.Formats` | Core, Native | `ableton.als`, `reaper.rpp`, `dawproject` adapters + registry |
-| `ConflictResolutionEngine.Audio` | Core, Native | WAV/RF64, DSP, stems, preview renderer, tone synth, snippets, HTML report |
-| `ConflictResolutionEngine.Engine` | Core, Native, Formats, PluginState, Audio | Orchestration, resolver, verification, stems/report services, doctor |
-| `ConflictResolutionEngine.Vcs` | Core, Engine | Git driver/installer/textconv, Perforce client/resolve/trigger |
-| `ConflictResolutionEngine.Cli` | all `src` projects | `AssemblyName dawmerge`, `RootNamespace ConflictResolutionEngine.Cli`, `OutputType Exe`; `InternalsVisibleTo` tests not needed (commands are public) |
+| `DAWMerge.Core` | — | Pure model/diff/merge/conflicts/config/state/abstractions; no I/O packages |
+| `DAWMerge.Native` | Core | Lossless XML/chunk/ZIP docs, gzip/zlib/hex/base64 codecs, `AtomicFile`, `TempWorkspace` |
+| `DAWMerge.PluginState` | Core, Native | Envelopes, VST3 `.vstpreset` container, JSON/XML codecs, CLAP probe, state differ/merger |
+| `DAWMerge.Formats` | Core, Native | `ableton.als`, `reaper.rpp`, `dawproject` adapters + registry |
+| `DAWMerge.Audio` | Core, Native | WAV/RF64, DSP, stems, preview renderer, tone synth, snippets, HTML report |
+| `DAWMerge.Engine` | Core, Native, Formats, PluginState, Audio | Orchestration, resolver, verification, stems/report services, doctor |
+| `DAWMerge.Vcs` | Core, Engine | Git driver/installer/textconv, Perforce client/resolve/trigger |
+| `DAWMerge.Cli` | all `src` projects | `AssemblyName dawmerge`, `RootNamespace DAWMerge.Cli`, `OutputType Exe`; `InternalsVisibleTo` tests not needed (commands are public) |
 
-`tests/ConflictResolutionEngine.Tests`: `OutputType Exe`, `PackageReference xunit.v3`, `FrameworkReference` not needed, `ProjectReference` to all 8 projects, `Using Include="Xunit"`, `NoWarn $(NoWarn);CA1707`.
+`tests/DAWMerge.Tests`: `OutputType Exe`, `PackageReference xunit.v3`, `FrameworkReference` not needed, `ProjectReference` to all 8 projects, `Using Include="Xunit"`, `NoWarn $(NoWarn);CA1707`.
 
 ## Guard tests (write now, never weaken)
 
@@ -62,8 +62,8 @@ Create each with `dotnet new classlib -n <Name>` (CLI: `dotnet new console`), st
 ## Gate
 
 ```powershell
-dotnet build ConflictResolutionEngine.slnx -c Release
-dotnet test  --solution ConflictResolutionEngine.slnx -c Release --no-build
+dotnet build DAWMerge.slnx -c Release
+dotnet test  --solution DAWMerge.slnx -c Release --no-build
 ```
 
 ## Done when

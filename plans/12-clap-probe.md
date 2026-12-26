@@ -18,15 +18,15 @@ Add the only sanctioned way to look inside opaque CLAP plugin state: load the pl
 
 ```text
 third_party/clap/LICENSE third_party/clap/include/clap/**      (pinned CLAP release; THIRD_PARTY_NOTICES.md entry)
-src/ConflictResolutionEngine.PluginState/Clap/ClapAbi.cs ClapEntry.cs ClapLibrary.cs ClapPluginFactory.cs
+src/DAWMerge.PluginState/Clap/ClapAbi.cs ClapEntry.cs ClapLibrary.cs ClapPluginFactory.cs
    ClapHost.cs ClapStreams.cs ClapProbeSession.cs ClapProbeIntrospector.cs ClapProbeProtocol.cs ClapProbeWorker.cs
    ClapPluginCatalog.cs ClapProbePolicy.cs IClapProbeClient.cs ProcessClapProbeClient.cs IClapProbeSession.cs
-src/ConflictResolutionEngine.PluginState/Merge/PluginProbeResynthesizer.cs
-src/ConflictResolutionEngine.Engine/PluginRenderProbe.cs        (client reused for render mode in step 15)
+src/DAWMerge.PluginState/Merge/PluginProbeResynthesizer.cs
+src/DAWMerge.Engine/PluginRenderProbe.cs        (client reused for render mode in step 15)
 tests/native/ClapTestPlugin/CMakeLists.txt clap_test_plugin.c build.ps1 README.md
-tests/ConflictResolutionEngine.Tests/PluginState/ClapAbiLayoutTests.cs ClapProbeProtocolTests.cs ClapProbeTests.cs
+tests/DAWMerge.Tests/PluginState/ClapAbiLayoutTests.cs ClapProbeProtocolTests.cs ClapProbeTests.cs
    ClapProbePolicyTests.cs PluginProbeResynthesizerTests.cs FakeClapProbeSession.cs
-tests/ConflictResolutionEngine.Tests/Fixtures/SyntheticClapPluginLocator.cs
+tests/DAWMerge.Tests/Fixtures/SyntheticClapPluginLocator.cs
 ```
 
 ## Design

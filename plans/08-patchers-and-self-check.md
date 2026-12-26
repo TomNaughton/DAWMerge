@@ -16,19 +16,19 @@ Turn `MergeOperation`s into byte-level edits on *ours* for each adapter, verify 
 ## Files
 
 ```text
-src/ConflictResolutionEngine.Formats/Ableton/AbletonAlsAdapter.cs (Apply, CreateIdAllocator)
+src/DAWMerge.Formats/Ableton/AbletonAlsAdapter.cs (Apply, CreateIdAllocator)
    AlsPatcher.cs AlsIdAllocator.cs AlsReferenceRemapper.cs AlsMidiNoteRelocator.cs
-src/ConflictResolutionEngine.Formats/Reaper/ReaperRppAdapter.cs (Apply, CreateIdAllocator)
+src/DAWMerge.Formats/Reaper/ReaperRppAdapter.cs (Apply, CreateIdAllocator)
    RppPatcher.cs RppGuid.cs (Derive)
-src/ConflictResolutionEngine.Formats/DawProject/DawProjectAdapter.cs (Apply, CreateIdAllocator)
+src/DAWMerge.Formats/DawProject/DawProjectAdapter.cs (Apply, CreateIdAllocator)
    DawProjectPatcher.cs DawProjectIdAllocator.cs DawProjectReferenceRemapper.cs
-src/ConflictResolutionEngine.Core/Abstractions/NativeInsertionPoint.cs
-src/ConflictResolutionEngine.Engine/MergeOrchestrator.cs MergeRunRequest.cs MergeRunResult.cs
+src/DAWMerge.Core/Abstractions/NativeInsertionPoint.cs
+src/DAWMerge.Engine/MergeOrchestrator.cs MergeRunRequest.cs MergeRunResult.cs
    MergeSelfCheck.cs FastPathDecider.cs
-src/ConflictResolutionEngine.Cli/Commands/MergeCommand.cs (minimal; full CLI wiring in step 9)
-tests/ConflictResolutionEngine.Tests/Merge/AllAdaptersMergeTests.cs PatcherDonorImportTests.cs IdRemapTests.cs
+src/DAWMerge.Cli/Commands/MergeCommand.cs (minimal; full CLI wiring in step 9)
+tests/DAWMerge.Tests/Merge/AllAdaptersMergeTests.cs PatcherDonorImportTests.cs IdRemapTests.cs
    MergeDeterminismTests.cs MergePropertyTests.cs MergeSelfCheckTests.cs
-tests/ConflictResolutionEngine.Tests/Perf/LargeAlsPipelineTests.cs LargeRppPipelineTests.cs
+tests/DAWMerge.Tests/Perf/LargeAlsPipelineTests.cs LargeRppPipelineTests.cs
 ```
 
 ## Design

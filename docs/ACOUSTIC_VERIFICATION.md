@@ -41,7 +41,7 @@ A `Failed` verdict adds a conflict with options `accept-merged` (keep merged byt
 - Revisions: the project file hash (default), `HEAD` via Git, or `merged` from a merge state's
   `FinalMergedHash`/`PartialMergedHash`.
 
-## In-house DSP (`src/ConflictResolutionEngine.Audio/Analysis`)
+## In-house DSP (`src/DAWMerge.Audio/Analysis`)
 
 - WAV/RF64 reader/writer with PCM 8/16/24/32-bit and IEEE float, mono/multi-channel.
 - FFT (`Fft`) and spectrum analyzer (`SpectrumAnalyzer`).
