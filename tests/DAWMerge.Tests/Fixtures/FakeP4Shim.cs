@@ -209,6 +209,17 @@ public sealed class FakeP4Shim : IDisposable
         var cmd = "@echo off\r\npwsh -NoProfile -NonInteractive -ExecutionPolicy Bypass -File \"%~dp0fake-p4.ps1\" %*\r\n";
         File.WriteAllText(Path.Combine(_shimDirectory, "p4.cmd"), cmd, utf8);
         var sh = "#!/bin/sh\nexec pwsh -NoProfile -NonInteractive -File \"$(dirname \"$0\")/fake-p4.ps1\" \"$@\"\n";
-        File.WriteAllText(Path.Combine(_shimDirectory, "p4"), sh, utf8);
+        var posixShimPath = Path.Combine(_shimDirectory, "p4");
+        File.WriteAllText(posixShimPath, sh, utf8);
+        if (!OperatingSystem.IsWindows())
+        {
+            // PerforceClient launches p4 directly (UseShellExecute = false), so without the execute
+            // bit the shim cannot start and every Perforce test exits with a launch failure.
+            File.SetUnixFileMode(
+                posixShimPath,
+                UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute
+                | UnixFileMode.GroupRead | UnixFileMode.GroupExecute
+                | UnixFileMode.OtherRead | UnixFileMode.OtherExecute);
+        }
     }
 }
