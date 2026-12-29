@@ -5,6 +5,7 @@
     <Project Path="src/DAWMerge.PluginState/DAWMerge.PluginState.csproj" />
     <Project Path="src/DAWMerge.Formats/DAWMerge.Formats.csproj" />
     <Project Path="src/DAWMerge.Audio/DAWMerge.Audio.csproj" />
+    <Project Path="src/DAWMerge.Desktop/DAWMerge.Desktop.csproj" />
     <Project Path="src/DAWMerge.Engine/DAWMerge.Engine.csproj" />
     <Project Path="src/DAWMerge.Vcs/DAWMerge.Vcs.csproj" />
     <Project Path="src/DAWMerge.Cli/DAWMerge.Cli.csproj" />

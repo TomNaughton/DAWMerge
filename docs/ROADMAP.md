@@ -33,6 +33,6 @@ suite passing before the adapter is enabled by default.
 - No native parsing of Pro Tools, Cubase, Logic, Studio One, FL Studio, Audacity projects in v1
   (opaque conflict-only mode only).
 - No VST3 parameter probing (SDK licence); no SDK, no JUCE, no FFmpeg, no NAudio.
-- No GUI application; the only UI is the static HTML report opened in the user's browser.
+- The headless engine and static report remain usable independently. The [desktop application](DESKTOP.md) adds a graphical workflow.
 - No automatic DAW rendering, no audio decoding beyond WAV/RF64, no cloud sync, no telemetry, no
   auto-update, no network code in `src/**`.

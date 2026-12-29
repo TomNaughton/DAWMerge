@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../DAWMerge.Cli/DAWMerge.Cli.csproj" />
+    <EmbeddedResource Include="ui/**/*" LogicalName="ui/%(Filename)%(Extension)" />
+    <InternalsVisibleTo Include="DAWMerge.Tests" />
+  </ItemGroup>
+</Project>

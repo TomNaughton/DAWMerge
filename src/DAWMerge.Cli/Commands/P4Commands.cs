@@ -42,7 +42,7 @@ public static class P4Command
         }
 
         var config = LoadConfig(context);
-        var client = new PerforceClient(config.Perforce);
+        var client = context.WorkspaceClient?.ForProject(context.RepoRoot, config.Perforce) ?? new PerforceClient(config.Perforce);
         if (!await client.IsAvailableAsync(cancellationToken).ConfigureAwait(false))
         {
             return context.Fail(

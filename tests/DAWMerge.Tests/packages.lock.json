@@ -129,6 +129,18 @@
           "xunit.v3.runner.common": "[4.0.4]"
         }
       },
+      "dawmerge": {
+        "type": "Project",
+        "dependencies": {
+          "DAWMerge.Audio": "[0.1.0, )",
+          "DAWMerge.Core": "[0.1.0, )",
+          "DAWMerge.Engine": "[0.1.0, )",
+          "DAWMerge.Formats": "[0.1.0, )",
+          "DAWMerge.Native": "[0.1.0, )",
+          "DAWMerge.PluginState": "[0.1.0, )",
+          "DAWMerge.Vcs": "[0.1.0, )"
+        }
+      },
       "dawmerge.audio": {
         "type": "Project",
         "dependencies": {
@@ -138,6 +150,12 @@
       },
       "dawmerge.core": {
         "type": "Project"
+      },
+      "dawmerge.desktop": {
+        "type": "Project",
+        "dependencies": {
+          "dawmerge": "[0.1.0, )"
+        }
       },
       "dawmerge.engine": {
         "type": "Project",
@@ -175,18 +193,6 @@
           "DAWMerge.Core": "[0.1.0, )",
           "DAWMerge.Engine": "[0.1.0, )",
           "DAWMerge.Native": "[0.1.0, )"
-        }
-      },
-      "dawmerge": {
-        "type": "Project",
-        "dependencies": {
-          "DAWMerge.Audio": "[0.1.0, )",
-          "DAWMerge.Core": "[0.1.0, )",
-          "DAWMerge.Engine": "[0.1.0, )",
-          "DAWMerge.Formats": "[0.1.0, )",
-          "DAWMerge.Native": "[0.1.0, )",
-          "DAWMerge.PluginState": "[0.1.0, )",
-          "DAWMerge.Vcs": "[0.1.0, )"
         }
       }
     }

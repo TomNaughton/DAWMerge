@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<plist version="1.0">
+<dict>
+    <key>CFBundleName</key><string>DAWMerge</string>
+    <key>CFBundleDisplayName</key><string>DAWMerge</string>
+    <key>CFBundleExecutable</key><string>DAWMerge.Desktop</string>
+    <key>CFBundleIdentifier</key><string>org.dawmerge.desktop</string>
+    <key>CFBundlePackageType</key><string>APPL</string>
+    <key>CFBundleVersion</key><string>1</string>
+    <key>CFBundleShortVersionString</key><string>0.1.0</string>
+    <key>NSHighResolutionCapable</key><true/>
+    <key>LSApplicationCategoryType</key><string>public.app-category.music</string>
+</dict>
+</plist>

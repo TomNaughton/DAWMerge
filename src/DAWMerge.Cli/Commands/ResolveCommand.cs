@@ -117,7 +117,8 @@ public static class ResolveCommand
                 IP4ResolveAcceptHook? p4Hook = null;
                 if (p4Accept && config.Perforce.AcceptYoursAfterApply)
                 {
-                    p4Hook = new PerforceResolveAcceptHook(new PerforceClient(config.Perforce));
+                    p4Hook = new PerforceResolveAcceptHook(context.WorkspaceClient?.ForProject(context.RepoRoot, config.Perforce)
+                        ?? new PerforceClient(config.Perforce));
                 }
 
                 var apply = service.Apply(stateId, actor, p4Accept, p4Hook);

@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DAWMerge</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="app.js"></script>
+<script defer src="workspace.js"></script>
+<script defer src="tools.js"></script>
+<script defer src="audio.js"></script>
+<script defer src="evidence.js"></script>
+</head>
+<body>
+<header>
+<strong><svg viewBox="0 0 42 40" aria-hidden="true"><path d="M3 17v6m7-13v20m7-26v32m7-24v16m7-21v26m7-16v6"/></svg> DAWMerge</strong>
+<nav aria-label="Workspace">
+<button data-page="project" aria-current="page">Projects</button>
+<button data-page="review" disabled>Merge</button>
+<button data-page="audio">Audio</button>
+<button data-page="version">Version control</button>
+<button data-page="tools">Tools</button>
+<button id="help" aria-haspopup="dialog">Help</button>
+</nav>
+<div class="switch"><button id="guided" aria-pressed="true">Guided</button><button id="professional" aria-pressed="false">Professional</button></div>
+</header>
+<main>
+<div id="status" role="status">Connecting to the local merge engine…</div>
+<dialog id="guide" aria-labelledby="guideTitle">
+<div class="row"><h2 id="guideTitle">DAWMerge help</h2><button id="dismissHelp" autofocus>Close</button></div>
+<details open><summary>Start a merge</summary>
+<p>Choose the last shared project as Original. Choose both edited versions in the same format. If you only have two files, use Tools → Compare projects.</p>
+<p>Switch between Guided and Professional at any time. Use Next open to find unresolved conflicts outside a filter. Undo reverses a group in one step.</p></details>
+<details><summary>Save or recover work</summary>
+<p>Use Save review to keep private copies and decisions. Resume from Projects with the original files still available. If a file changed, compare a fresh set of inputs before importing earlier decisions.</p>
+<p>Use Ctrl+S or ⌘S in Merge to review the output destination. A separate copy preserves the source files.</p></details>
+<details><summary>Check the sound</summary>
+<p>Audio compares two aligned WAV files. Verify audio checks a saved merge against evidence. A missing render leaves verification pending. Check the track list, attach stems and verify again.</p></details>
+<details><summary>Connect a team workspace</summary>
+<p>Version control → Setup checks installed clients. For Git, configure a local author and check large file rules before staging. For Perforce, confirm the server, user and workspace root before opening files.</p>
+<p>After an interrupted push or submit, inspect the remote branch or numbered changelist before retrying. Use Project policy to check sharing requirements.</p></details>
+<p class="muted" id="guideVersion"></p>
+</dialog>
+<dialog id="progressDialog"><h2 id="activity">Working…</h2><progress aria-label="Working"></progress><button id="stop">Cancel</button></dialog>
+<section id="project">
+<div class="hero">
+<small>NEW SESSION</small><h1>Merge a project<span>.</span></h1>
+<p>Start with the shared original and both edited versions.</p></div>
+<form id="inputs" class="card">
+<div class="row"><h2>Project files</h2><span class="muted">Ableton Live &nbsp; / &nbsp; REAPER &nbsp; / &nbsp; DAWproject</span></div>
+<div id="files"></div>
+<details><summary>Advanced merge settings</summary>
+<p>Uses the settings beside your edited project. Plug-in probing runs approved plug-ins in isolated workers.</p>
+<label><input type="checkbox" id="probe">Allow configured CLAP probes for this review</label>
+</details>
+<div class="row foot"><div>Save a separate copy<p>Your three source files stay intact.</p></div><button class="primary" id="analyze" disabled>Review changes &nbsp; →</button></div>
+</form>
+<div id="welcome" hidden><p><button id="recent">Resume a review</button> <button id="setup" data-page="version">Set up version control</button></p>
+<div id="snapshots"></div></div>
+</section>
+<section id="review" hidden>
+<div class="row"><div><small id="step"></small><h2 id="title"></h2></div>
+<div class="actions"><button id="undo">Undo</button><button id="next">Next open →</button><button id="checkpoint">Save review</button><button id="verify">Verify audio</button><button id="save" class="primary">Save a copy</button></div></div>
+<p id="projectName"></p>
+<div class="card" id="verdict" hidden></div>
+<progress id="progress" aria-label="Resolved conflicts"></progress>
+<div id="warnings"></div>
+<div class="layout">
+<aside class="card">
+<input id="search" type="search" aria-label="Search conflicts" placeholder="Find a track or field">
+<label><input type="checkbox" id="unresolved"> Open only</label>
+<select id="sort" aria-label="Sort conflicts" hidden><option value="">Project order</option><option value="trackName">Track</option><option value="field">Field</option><option value="kind">Type</option></select>
+<div id="list"></div>
+<div id="matrix" hidden>
+<table><thead><tr><th>Track / field</th><th>Original</th><th class="ours">Yours</th><th class="theirs">Collaborator</th><th>Choice</th></tr></thead>
+<tbody id="decisions"></tbody></table>
+</div>
+<div class="row"><button id="prev" aria-label="Previous page">←</button><span id="page"></span><button id="more" aria-label="Next page">→</button></div>
+</aside>
+<article class="card" id="detail"></article>
+</div>
+<details><summary id="auto"></summary><pre id="automatic"></pre></details>
+<details><summary>Decision history and transfer</summary>
+<p>Import a decision array with conflictId and optionId. Review any replacements before confirming.</p>
+<label>Import decisions<input type="file" id="import" accept=".json"></label>
+<label>New decision file<input id="exportPath"></label>
+<button id="export">Export current decisions</button>
+<pre id="history"></pre></details>
+<label>Output project<input id="destination"></label>
+</section>
+<section id="audio" hidden>
+<small>LISTENING ROOM</small><h1>Compare audio<span>.</span></h1>
+<p>Load two aligned renders. Monitoring does not change the verification verdict.</p>
+<div class="card"><div class="pair"><label class="ours">A · Reference<input id="a" type="file" accept="audio/wav"></label>
+<label class="theirs">B · Comparison<input id="b" type="file" accept="audio/wav"></label></div>
+<p id="audioInfo" role="status">Choose two WAV files to start.</p>
+<canvas id="scope" height="210" width="1800" aria-label="Overlaid waveforms"></canvas>
+<input id="scrub" type="range" min="0" max="1" step="0.001" value="0" aria-label="Playhead">
+<div class="actions"><button id="play" class="primary" disabled>Play</button><select id="source" aria-label="Monitor"><option>A · Reference</option><option>B · Comparison</option><option>Difference (A − B)</option></select>
+<label><input id="loop" type="checkbox"> Loop</label>
+<label>Zoom <select id="zoom"><option value="1">1×</option><option value="4">4×</option><option value="16">16×</option></select></label>
+<output id="time">0.00 s</output></div>
+<div class="pair">
+<label>Selection start (seconds)<input type="number" step="0.001" min="0" value="0" id="from"></label>
+<label>Selection end (seconds)<input type="number" step="0.001" min="0" value="0" id="to"></label>
+</div>
+<div class="actions">
+<button id="markIn">Set start here</button><button id="markOut">Set end here</button>
+<button id="resetRange">Full range</button><button id="measure" disabled>Analyze selection</button>
+<select id="waveLayout" aria-label="Waveform layout"><option>Overlay</option><option>Separate lanes</option></select>
+</div>
+<div id="metrics" aria-live="polite"></div>
+<canvas id="spectrum" width="1200" height="100" aria-label="Live frequency spectrum"></canvas>
+</div></section>
+<section id="version" hidden><small>WORKSPACE</small><h1>Version control<span>.</span></h1>
+<p>Use a trusted workspace. Git, Git LFS and Perforce use your installed clients and credentials.</p>
+<div class="card" id="workspace"></div>
+<div class="actions tabs" id="workTabs">
+<button data-work="actions" aria-pressed="true">Changes &amp; history</button>
+<button data-work="driver">Saved merges</button>
+<button data-work="connect">Setup</button>
+<button data-work="share">Share</button>
+<button data-work="settings">Project policy</button>
+</div>
+<div id="actions" class="card work">
+<div class="actions" id="shortcuts"></div>
+<form id="operation" autocomplete="off">
+<label>Action<select id="op"></select></label>
+<div id="parameters"></div>
+<p id="opHelp"></p>
+<button class="primary">Review action →</button>
+</form>
+<div id="changed"></div>
+</div>
+<div class="card work" id="driver" hidden>
+<h2>Saved merges</h2>
+<p>Open a Git or Perforce conflict in either editor. Check the working path before applying decisions. Staging and sharing remain separate actions.</p>
+<button id="refreshStates">Refresh workspace merges</button>
+<div id="driverStates"></div>
+</div>
+<div id="connect" hidden class="card work">
+<h2>Set up this folder</h2>
+<p>Pick a trusted working folder above. Skip setup any time to merge local files.</p>
+<button id="checkClients">Check installed tools</button>
+<p id="clients" role="status">Local review works without Git or Perforce.</p>
+<div class="pair"><div><h3>Git &amp; large files</h3>
+<p>Use your installed Git credential manager for private remotes. Clone into a new folder, then select it as your workspace.</p><div id="gitSetup"></div></div>
+<div><h3>Perforce</h3><p>Choose a server and user for this window or keep your existing settings. Check the connection before signing in. Select a workspace after changing servers.</p><div id="p4Setup"></div></div></div>
+<p id="setupHelp">Missing a tool? Install the provider’s desktop client, reopen DAWMerge and check setup again. Your local merge can continue offline.</p>
+<button data-page="project">Return to projects</button>
+</div>
+<form id="share" class="card work" hidden>
+<h2>Share changes</h2>
+<p>Review every outgoing project revision. Local saves and commits stay available if sharing is blocked.</p>
+<label>Provider<select id="provider"><option>Git</option><option>Perforce</option></select></label>
+<div class="pair"><label><span id="targetLabel">Remote</span><input id="target" value="origin" required></label>
+<label id="branchBox">Destination branch<input id="branch" required placeholder="main"></label></div>
+<button class="primary">Check changes and evidence →</button>
+</form>
+<div class="card work" id="settings" hidden>
+<h2>Sharing policy</h2><p>Policies apply to push and submit inside DAWMerge. Save the policy at the workspace root and include it in version control to share it with collaborators.</p>
+<label>Verification required<select id="policy"><option>Standard</option><option>Require evidence</option><option>Strict</option></select></label>
+<p>Standard asks about incomplete audio or warnings. Require evidence blocks missing audio. Strict accepts only verified projects. A failed verification always needs review.</p>
+<button id="readPolicy">Load saved policy</button> <button class="primary" id="writePolicy">Save policy</button>
+<hr>
+<h2>Project configuration</h2>
+<p>Load project settings to edit merge rules, audio thresholds, plug-in permissions, reports and version control. Environment overrides take precedence.</p>
+<button id="readSettings">Load settings</button>
+<form id="editSettings" hidden><p id="configSource"></p><div id="configFields"></div>
+<button class="primary">Review and save settings</button></form>
+</div>
+<dialog id="shareReview"><small id="level"></small><h2 id="shareTitle"></h2><div id="shareItems"></div>
+<p id="shareNote"></p><label id="ackBox"><input type="checkbox" id="ack">I reviewed the warnings and missing evidence for these versions.</label>
+<div class="row"><button id="cancelShare">Cancel</button><button id="publish" class="primary">Share now</button></div></dialog>
+</section>
+<section id="tools" hidden><small>LOCAL UTILITIES</small><h1>Project tools<span>.</span></h1>
+<form id="tool" class="card"><label>Tool<select id="command"></select></label><p id="summary"></p><div id="options"></div><button class="primary">Review action →</button></form>
+<p id="build"></p></section>
+<pre id="result" hidden tabindex="0"></pre>
+</main>
+<dialog id="picker"><div class="row"><h2 id="pickTitle"></h2><button id="close">Cancel</button></div>
+<div class="row"><button id="up">↑ Parent</button><button id="folder">Choose folder</button></div>
+<p id="location"></p><div id="entries"></div></dialog>
+<dialog id="batch"><h2>Preview group</h2><p id="impact"></p><div id="members"></div><div class="row"><button id="cancel">Cancel</button><button id="confirm" class="primary">Confirm choices</button></div></dialog>
+</body></html>

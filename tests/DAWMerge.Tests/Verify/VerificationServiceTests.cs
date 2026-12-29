@@ -14,6 +14,32 @@ namespace DAWMerge.Tests.Verify;
 public sealed class VerificationServiceTests
 {
     [Fact]
+    public void LateScope_ExportsFromTheAlreadySlicedAudio()
+    {
+        using var fixture = new VerificationFixture();
+        var conflict = fixture.Conflict with { AcousticScope = new AcousticScope([VerifyTestSupport.TrackA], 2.5, 3.5, true) };
+        fixture.Stem(fixture.OursHash, VerifyTestSupport.Signal(-6, 4));
+        var result = fixture.Verify(fixture.Request(result: VerifyTestSupport.Result(fixture.Graph, [conflict])));
+        var scope = Assert.Single(result.Scopes);
+        Assert.Equal(2.5, scope.Scope.StartSeconds);
+        Assert.True(File.Exists(Path.Combine(fixture.StateDirectory, fixture.StateId.Value, "snippets", scope.Scope.ScopeId + "-ours.wav")));
+    }
+
+    [Fact]
+    public void MissingSecondTrack_DoesNotYieldTrustedAudio()
+    {
+        using var fixture = new VerificationFixture();
+        var conflict = fixture.Conflict with
+        {
+            AcousticScope = new AcousticScope([VerifyTestSupport.TrackA, VerifyTestSupport.TrackB], 0, 2, true),
+        };
+        fixture.Stem(fixture.OursHash, VerifyTestSupport.Signal(-6, 2));
+        var result = fixture.Verify(fixture.Request(result: VerifyTestSupport.Result(fixture.Graph, [conflict])));
+        Assert.False(Assert.Single(result.Scopes).Side(AudioSide.Ours)!.Trusted);
+        Assert.Equal(VerificationVerdict.PendingNoAudio, result.Verdict);
+    }
+
+    [Fact]
     public void NoAudioAtAll_YieldsPendingNoAudio()
     {
         using var fixture = new VerificationFixture();

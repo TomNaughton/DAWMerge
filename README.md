@@ -5,6 +5,10 @@ project files (Ableton `.als`, REAPER `.rpp`, DAWproject `.dawproject`), introsp
 without binary reverse engineering, verifies merges acoustically, and runs inside Git and Perforce
 workflows. Zero network code, zero runtime NuGet dependencies, synthetic fixtures only.
 
+The [standalone desktop app](docs/DESKTOP.md) provides Guided and Professional merge review, synchronized audio inspection, graphical project settings and Git, Git LFS and Perforce workflows. Open DAWMerge on Windows, macOS or Linux without a terminal, browser extension or separate .NET installation.
+
+See [Desktop release checks](docs/DESKTOP_RELEASE.md) for installer builds, native platform tests and signing requirements.
+
 - Master plan: [implementation_plan.md](implementation_plan.md)
 - Specification: [docs/SPEC.md](docs/SPEC.md) · Architecture: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 - Formats: [docs/FORMATS.md](docs/FORMATS.md) · Plugin state: [docs/PLUGIN_STATE.md](docs/PLUGIN_STATE.md)

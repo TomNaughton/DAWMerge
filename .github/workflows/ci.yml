@@ -1,8 +1,14 @@
 name: CI
 
 on:
+  workflow_dispatch:
+    inputs:
+      stress:
+        description: Repeat 10 through 10,000 real project conflicts five times
+        type: boolean
+        default: false
   push:
-    branches: [main]
+    branches: [main, feat/step-20-desktop]
   pull_request:
 
 permissions:
@@ -18,7 +24,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, ubuntu-latest]
+        os: [windows-latest, ubuntu-latest, macos-latest, macos-15-intel]
     runs-on: ${{ matrix.os }}
     steps:
       - name: Checkout
@@ -40,6 +46,63 @@ jobs:
 
       - name: Guard tests
         run: dotnet test --solution DAWMerge.slnx -c Release --no-build --filter-namespace DAWMerge.Tests.Guards
+
+      - name: Prepare Linux desktop test display
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-0 xvfb xauth git-lfs desktop-file-utils
+
+      - name: Build and exercise desktop archive
+        shell: pwsh
+        run: |
+          $rid = [System.Runtime.InteropServices.RuntimeInformation]::RuntimeIdentifier
+          ./scripts/Publish-Desktop.ps1 -Runtime $rid
+          $options = @()
+          if ('${{ inputs.stress }}' -eq 'true') { $options += '--stress' }
+          if ($IsWindows) { python tests/desktop_package.py $rid @options }
+          elseif ($IsLinux) { xvfb-run -a python3 tests/desktop_package.py $rid @options }
+          else { python3 tests/desktop_package.py $rid @options }
+
+      - name: Windows install, launch, upgrade and uninstall
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: ./tests/desktop_windows.ps1
+
+      - name: Debian install, launch, upgrade and uninstall
+        if: runner.os == 'Linux'
+        run: |
+          sh scripts/package-linux.sh
+          sudo dpkg -i artifacts/desktop/*.deb
+          sudo dpkg -i artifacts/desktop/*.deb
+          xvfb-run -a /usr/lib/dawmerge/DAWMerge.Desktop --window-check
+          python3 -B tests/desktop_vcs.py /usr/lib/dawmerge/DAWMerge.Desktop
+          sudo dpkg -r dawmerge
+          test ! -e /usr/lib/dawmerge/DAWMerge.Desktop
+          test ! -e /usr/share/applications/dawmerge.desktop
+
+      - name: Create and mount macOS test disk image
+        if: runner.os == 'macOS'
+        run: |
+          bash scripts/Package-Mac.sh test
+          mount="$RUNNER_TEMP/dawmerge-mount"
+          hdiutil attach -readonly -nobrowse -mountpoint "$mount" artifacts/desktop/*-test.dmg
+          trap 'hdiutil detach "$mount"' EXIT
+          ditto "$mount/DAWMerge.app" "$RUNNER_TEMP/DAWMerge.app"
+          python3 -B tests/desktop_vcs.py "$RUNNER_TEMP/DAWMerge.app/Contents/MacOS/DAWMerge.Desktop"
+
+      - name: Retain native packages for qualification
+        uses: actions/upload-artifact@v4
+        with:
+          name: desktop-test-${{ matrix.os }}
+          path: |
+            artifacts/desktop/*.zip
+            artifacts/desktop/*.tar.gz
+            artifacts/desktop/*.deb
+            artifacts/desktop/*.msi
+            artifacts/desktop/*.dmg
+          if-no-files-found: error
+          retention-days: 7
 
   native-clap-linux:
     name: native CLAP test plugin (ubuntu-latest)

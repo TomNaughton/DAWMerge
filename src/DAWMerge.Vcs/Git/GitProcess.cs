@@ -147,6 +147,17 @@ public sealed class GitProcess
         int timeoutMilliseconds,
         CancellationToken cancellationToken)
     {
+        return await RunBytesAsync(arguments, workingDirectory, timeoutMilliseconds, null, cancellationToken)
+            .ConfigureAwait(false);
+    }
+
+    internal async Task<GitBytesResult> RunBytesAsync(
+        IReadOnlyList<string> arguments,
+        string? workingDirectory,
+        int timeoutMilliseconds,
+        byte[]? input,
+        CancellationToken cancellationToken)
+    {
         ArgumentNullException.ThrowIfNull(arguments);
         var startInfo = CreateStartInfo(arguments, workingDirectory);
         using var process = new Process { StartInfo = startInfo };
@@ -162,14 +173,24 @@ public sealed class GitProcess
             return new GitBytesResult(127, [], exception.Message);
         }
 
-        process.StandardInput.Close();
         var stdoutTask = ReadAllBytesAsync(process.StandardOutput.BaseStream, CancellationToken.None);
         var stderrTask = process.StandardError.ReadToEndAsync(CancellationToken.None);
         using var timeoutSource = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         timeoutSource.CancelAfter(timeoutMilliseconds);
         try
         {
+            if (input is not null)
+            {
+                await process.StandardInput.BaseStream.WriteAsync(input, timeoutSource.Token).ConfigureAwait(false);
+            }
+
+            process.StandardInput.Close();
             await process.WaitForExitAsync(timeoutSource.Token).ConfigureAwait(false);
+        }
+        catch (IOException)
+        {
+            TryKill(process);
+            throw;
         }
         catch (OperationCanceledException)
         {
@@ -276,6 +297,7 @@ public sealed class GitProcess
             startInfo.ArgumentList.Add(argument);
         }
 
+        startInfo.Environment["PWD"] = Path.GetFullPath(startInfo.WorkingDirectory);
         foreach (var pair in Environment)
         {
             if (pair.Value is null)

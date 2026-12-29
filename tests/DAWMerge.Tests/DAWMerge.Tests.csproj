@@ -22,6 +22,7 @@
     <ProjectReference Include="..\..\src\DAWMerge.Engine\DAWMerge.Engine.csproj" />
     <ProjectReference Include="..\..\src\DAWMerge.Vcs\DAWMerge.Vcs.csproj" />
     <ProjectReference Include="..\..\src\DAWMerge.Cli\DAWMerge.Cli.csproj" />
+    <ProjectReference Include="..\..\src\DAWMerge.Desktop\DAWMerge.Desktop.csproj" />
   </ItemGroup>
 
   <ItemGroup>

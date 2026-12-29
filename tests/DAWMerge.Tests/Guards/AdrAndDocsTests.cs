@@ -76,7 +76,7 @@ public sealed class AdrAndDocsTests
     }
 
     [Fact]
-    public void Solution_ContainsEightSourceProjectsAndOneTestProject()
+    public void Solution_ContainsNineSourceProjectsAndOneTestProject()
     {
         var solutionPath = Path.Combine(TestPaths.RepoRoot, "DAWMerge.slnx");
         Assert.True(File.Exists(solutionPath), "DAWMerge.slnx is missing.");
@@ -91,9 +91,15 @@ public sealed class AdrAndDocsTests
         var sourceCount = projects.Count(static project => project.StartsWith("src/", StringComparison.Ordinal));
         var testCount = projects.Count(static project => project.StartsWith("tests/", StringComparison.Ordinal));
 
-        Assert.Equal(9, totalCount);
-        Assert.Equal(8, sourceCount);
+        Assert.Equal(10, totalCount);
+        Assert.Equal(9, sourceCount);
         Assert.Equal(1, testCount);
+        foreach (var layer in new[] { "Core", "Native", "Formats", "PluginState", "Audio", "Engine", "Vcs", "Cli", "Desktop" })
+        {
+            Assert.Contains($"src/DAWMerge.{layer}/DAWMerge.{layer}.csproj", projects);
+        }
+
+        Assert.Contains("tests/DAWMerge.Tests/DAWMerge.Tests.csproj", projects);
 
         foreach (var project in projects)
         {
