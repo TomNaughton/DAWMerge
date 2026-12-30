@@ -121,19 +121,29 @@ def git_test(exe, root, env):
     print("Git LFS local remote, policy and fresh clone passed")
 
 
-def perforce_test(exe, root, env):
+def perforce_test(exe, root, env, ssl=False):
     with socket.socket() as sock:
         sock.bind(("127.0.0.1", 0))
         address = "127.0.0.1:" + str(sock.getsockname()[1])
     depot = root / "depot"
     depot.mkdir()
+    env["P4TRUST"] = str(root / "trust")
+    if ssl:
+        address = "ssl:" + address
+        cert = root / "cert"
+        cert.mkdir(mode=0o700)
+        env["P4SSLDIR"] = str(cert)
+        subprocess.run(["p4d", "-Gc"], cwd=depot, env=env, check=True)
+        identity = subprocess.check_output(["p4d", "-Gf"], cwd=depot, env=env, text=True)
+        fingerprint = identity.split(": ", 1)[1].strip()
     env.update(P4PORT=address, P4USER="fixture", P4CLIENT="studio", P4TICKETS=str(root / "tickets"))
     server = subprocess.Popen(["p4d", "-r", depot, "-p", address, "-L", "log", "-J", "journal"],
                               cwd=depot, env=env, stdout=subprocess.DEVNULL)
     try:
         for _ in range(100):
             assert server.poll() is None
-            if not subprocess.run(["p4", "info"], cwd=root, env=env, capture_output=True).returncode:
+            info = subprocess.run(["p4", "info"], cwd=root, env=env, capture_output=True, text=True)
+            if (ssl and fingerprint in info.stderr + info.stdout) or (not ssl and not info.returncode):
                 break
             time.sleep(.1)
         else:
@@ -141,6 +151,25 @@ def perforce_test(exe, root, env):
         # Require the desktop to override the inherited server, username and workspace.
         with client(exe, root, dict(env, P4PORT="127.0.0.1:1", P4USER="other", P4CLIENT="wrong")) as app:
             app.run("Perforce · Choose server", address, "fixture")
+            if ssl:
+                name, = [n for n in app.operations if n.startswith("Perforce · Trust SSL server")]
+                wrong = ("A" if fingerprint[0] != "A" else "B") + fingerprint[1:]
+                assert app.send("vcs", name=name, value=address, other=wrong)["code"] != 0
+                assert not (root / "trust").exists()
+                app.run("Perforce · Trust SSL server", address, fingerprint)
+                trusted = (root / "trust").read_bytes()
+                assert app.send("vcs", name=name, value=address, other=wrong)["code"] != 0
+                assert trusted == (root / "trust").read_bytes()
+                user = subprocess.check_output(["p4", "user", "-o"], cwd=root, env=env)
+                subprocess.run(["p4", "user", "-i"], cwd=root, env=env, input=user, check=True)
+                password = "Test-" + os.urandom(16).hex() + "!"
+                subprocess.run(["p4", "passwd"], cwd=root, env=env, text=True,
+                               input=password + "\n" + password + "\n", check=True, capture_output=True)
+                app.run("Perforce · Sign in", password)
+                subprocess.run(["p4", "logout"], cwd=root, env=env, check=True)
+                assert subprocess.run(["p4", "login", "-s"], cwd=root, env=env, capture_output=True).returncode
+                app.run("Perforce · Sign in", password)
+                app.run("Perforce · Check sign-in")
             app.run("Perforce · Connection")
             form = app.run("Perforce · Workspace template", "studio")
             form = re.sub(r"(?m)^Root:.*$", lambda _: "Root:\t" + app.repo, form)
@@ -154,7 +183,19 @@ def perforce_test(exe, root, env):
             app.share("Perforce", change)
             output = subprocess.check_output(["p4", "print", "-q", "//depot/" + path.name], cwd=app.repo, env=env)
             assert output == path.read_bytes()
-        print("Perforce workspace, changelist, policy and exact submitted bytes passed")
+            app.run("Perforce · Open for edit", path.name)
+            edited = output.replace(b"Drums", b"Shelved drums")
+            assert edited != output
+            path.write_bytes(edited)
+            form = app.run("Perforce · New changelist template").replace("<enter description here>", "Shelf test")
+            pending = app.run("Perforce · Create or update changelist", form)
+            shelf = re.search(r"Change (\d+)", pending)[1]
+            app.run("Perforce · Shelve", shelf)
+            subprocess.run(["p4", "revert", str(path)], cwd=app.repo, env=env, check=True)
+            assert path.read_bytes() == output
+            app.run("Perforce · Unshelve", shelf)
+            assert path.read_bytes() == edited
+        print("Perforce workspace, policy, submission and shelf recovery passed", "SSL" if ssl else "local")
     finally:
         server.terminate()
         server.wait(timeout=20)
@@ -164,10 +205,16 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("executable", type=Path)
     parser.add_argument("--perforce", action="store_true")
+    parser.add_argument("--ssl", action="store_true")
     args = parser.parse_args()
+    if args.ssl and not args.perforce:
+        parser.error("--ssl requires --perforce")
     with tempfile.TemporaryDirectory() as directory:
         folder = Path(directory).resolve()
         directory = str(folder)
         isolated = {k: v for k, v in os.environ.items() if not k.startswith(("P4", "GIT_", "DAWMERGE_"))}
         isolated.update(HOME=directory, XDG_CONFIG_HOME=directory, XDG_DATA_HOME=directory, PWD=directory)
-        (perforce_test if args.perforce else git_test)(args.executable.resolve(), folder, isolated)
+        if args.perforce:
+            perforce_test(args.executable.resolve(), folder, isolated, args.ssl)
+        else:
+            git_test(args.executable.resolve(), folder, isolated)

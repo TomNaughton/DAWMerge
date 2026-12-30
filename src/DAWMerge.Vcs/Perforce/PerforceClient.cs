@@ -57,6 +57,12 @@ public sealed class PerforceClient
         _clients.Remove(key);
     }
 
+    public string? SelectedServer(string root)
+    {
+        var key = Path.TrimEndingDirectorySeparator(Path.GetFullPath(root));
+        return _connections.TryGetValue(key, out var connection) ? connection.Server : null;
+    }
+
     public void SelectWorkspace(string root, string client)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(client);

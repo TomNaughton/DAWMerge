@@ -66,6 +66,7 @@ internal static class VersionControl
         ["LFS · Download"] = ["lfs", "pull"],
         ["Perforce · Connection"] = ["info"],
         ["Perforce · Choose server | Server (host:port or ssl:host:port) | Username"] = ["server", "@", "#"],
+        ["Perforce · Trust SSL server | Server (ssl:host:port) | Administrator-confirmed fingerprint"] = ["trust", "-i", "#"],
         ["Perforce · Sign in | Password"] = ["form", "login"],
         ["Perforce · Check sign-in"] = ["login", "-s"],
         ["Perforce · Workspace template | Workspace name"] = ["client", "-o", "@"],
@@ -141,6 +142,25 @@ internal static class VersionControl
 
             client.SelectServer(repo, value, other);
             return new { code = 0, output = $"Using {value} as {other} for {repo} in this window. Check Connection, sign in and select your workspace." };
+        }
+
+        if (args[0] == "trust")
+        {
+            if (!value.StartsWith("ssl:", StringComparison.Ordinal) || client.SelectedServer(repo) != value ||
+                !Regex.IsMatch(other, @"\A(?:[A-Fa-f0-9]{2}:){19}(?:(?:[A-Fa-f0-9]{2}:){12})?[A-Fa-f0-9]{2}\z",
+                    RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1)))
+            {
+                throw new InvalidOperationException("Repeat the selected SSL server and enter its administrator-confirmed fingerprint.");
+            }
+
+            // Ask the client without accepting. Never replace existing trust or infer approval from server output.
+            var probe = await client.RunAsync(["trust", "-n"], repo, token).ConfigureAwait(false);
+            var notice = (probe.StdOut + probe.StdErr).TrimEnd();
+            if (!notice.Contains("is not known.", StringComparison.Ordinal) ||
+                !notice.EndsWith("That fingerprint is " + other, StringComparison.OrdinalIgnoreCase))
+            {
+                return new { code = 1, output = "Trust unchanged. Check Connection and verify the server and fingerprint with your administrator." };
+            }
         }
 
         if (args[0] == "storage")

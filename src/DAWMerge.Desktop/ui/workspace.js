@@ -80,6 +80,7 @@ function setupWorkspace(operations) {
       action.includes("Restore") || action.includes("Keep ") || action.includes("Abort") ?
         "This can replace working files. Save any local edits first." :
         action.includes("commit") ? "Records staged files locally. Use Share to push changes." :
+          action.includes("Trust SSL server") ? "For a new SSL server, get its fingerprint independently from your administrator. Repeat the selected server address. Existing trust cannot be replaced here." :
           action.includes("Perforce") ? "Check your server and workspace under Connection before editing." : "";
   };
   $("op").onchange();
@@ -104,7 +105,7 @@ function setupWorkspace(operations) {
     ["Remotes","Git · Remotes"],["Add remote","Git · Add remote"],["Check LFS","LFS · Check installation"],
     ["Install LFS","LFS · Set up repository"],["Review storage","LFS · Local storage and candidates"]])
     shortcut("gitSetup",title,op);
-  for (const [title,op] of [["Choose server","Choose server"],["Connection","Connection"],["Sign in","Sign in"],["Workspaces","Workspaces"],
+  for (const [title,op] of [["Choose server","Choose server"],["Connection","Connection"],["Trust SSL server","Trust SSL server"],["Sign in","Sign in"],["Workspaces","Workspaces"],
     ["Select workspace","Select workspace"],["New workspace","Workspace template"],["Streams","Streams"]])
     shortcut("p4Setup",title,"Perforce · "+op);
   function tool(verb, action) {

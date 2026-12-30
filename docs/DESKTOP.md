@@ -36,6 +36,8 @@ Use zoom, loop and A/B switching to inspect a passage. Select a shorter passage 
 
 Choose **Version control → Setup → Check installed tools**. After installing a missing client, reopen the app and check again. Set **Author name** and **Author email** for a new Git repository before committing. For Perforce, use **Choose server** to select a port and user for the current window, then check the connection and select the workspace root. Server selection clears the previous workspace selection.
 
+For a new self-signed Perforce server, confirm the SSL address and fingerprint independently with the server administrator. Use **Trust SSL server** to repeat the selected address and enter that fingerprint. The app checks the presented fingerprint before asking the Perforce client to save trust. It stops if the existing key changed, the fingerprint differs, or it cannot recognize the English first-connection response. Ask the administrator about key changes before signing in.
+
 **Tools** exposes project inspection, comparison, saved state, audio, diagnostics, Git integration and Perforce resolution. Use absolute paths and a trusted project folder. Review the options and destination before confirming.
 
 **Version control** uses installed Git, Git LFS or Perforce clients. Git uses your configured credentials. Open or clone a repository, inspect history, manage branches and remotes, review staged files and commit. Check LFS tracking, local storage and missing objects before merging. Fetch missing content before retrying a review. For Perforce, check the server, user and workspace, sign in, then review streams, pending changes and shelves. Select a numbered changelist for submission.

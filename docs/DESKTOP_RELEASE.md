@@ -55,6 +55,10 @@ For distribution set `DAWMERGE_DEVELOPER_ID` to the full Developer ID Applicatio
 
 Install the build tools dpkg and desktop-file-utils. Run `sh scripts/package-linux.sh` to package the portable binary. In a disposable Debian or Ubuntu desktop, install the DEB, launch through the application menu, reinstall it, run the native checks and remove the package. Verify that the launcher and program were removed and the user's review data remains. Check the declared dependency versions against every supported distribution. The standalone archive is also available for systems with compatible libraries.
 
+## Disposable Perforce server
+
+With p4 and p4d on the test host, run `python3 -B tests/desktop_vcs.py <desktop-executable> --perforce --ssl`. This creates a temporary loopback server, certificate and user. It checks first use, mismatched fingerprints, existing trust, sign-in after logout, workspace selection, submission policy, exact submitted content and a shelve, revert and unshelve round trip. Repeat without `--ssl` for the local unencrypted fixture. Enterprise identity providers and production certificates require separate testing.
+
 ## Release decision
 
 Record native results separately for each architecture. Exercise both modes with all three formats, inaccessible and long paths, two open windows, large text, keyboard navigation, a screen reader, device changes and a missing audio device. Test the Git driver after an upgrade, mixed ordinary and DAW conflicts, interrupted transfers, Perforce shelves and SSL sign-in. Keep synthetic fixtures out of the distribution. Withhold publication for unexplained edits, wrong destinations, false audio verdicts, missing required platform results or failed signature checks. Generate SHA-256 checksums only after signing and final packaging. No build script publishes a GitHub release.

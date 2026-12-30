@@ -41,6 +41,27 @@ public sealed class WorkspaceTests : IDisposable
     }
 
     [Fact]
+    public async Task Trust_RequiresExplicitMatchingSslServerAndFingerprint()
+    {
+        var select = VersionControl.Operations.Keys.Single(k => k.StartsWith("Perforce · Choose server", StringComparison.Ordinal));
+        var name = VersionControl.Operations.Keys.Single(k => k.StartsWith("Perforce · Trust SSL server", StringComparison.Ordinal));
+        var repo = _directory.FullName;
+        const string server = "ssl:studio.example:1666";
+        var fingerprint = string.Join(':', Enumerable.Repeat("AA", 20));
+        await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            RunAsync(new { action = "vcs", name, repo, value = server, other = fingerprint }));
+        await RunAsync(new { action = "vcs", name = select, repo, value = server, other = "studio" });
+        foreach (var bad in new[] { "-y", "AA:BB", fingerprint + ":AB", fingerprint + " -f" })
+        {
+            await Assert.ThrowsAsync<InvalidOperationException>(() =>
+                RunAsync(new { action = "vcs", name, repo, value = server, other = bad }));
+        }
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            RunAsync(new { action = "vcs", name, repo, value = "ssl:other.example:1666", other = fingerprint }));
+    }
+
+    [Fact]
     public async Task Export_RequiresFreshJsonDestination()
     {
         var path = Path.Combine(_directory.FullName, "decisions.json");
