@@ -402,8 +402,8 @@ public sealed class ProcessClapProbeClient : IClapProbeClient
         var processPath = Environment.ProcessPath;
         if (!string.IsNullOrWhiteSpace(processPath))
         {
-            var fileName = Path.GetFileNameWithoutExtension(processPath);
-            if (string.Equals(fileName, "dawmerge", StringComparison.OrdinalIgnoreCase))
+            var fileName = Path.GetFileName(processPath);
+            if (IsWorkerHost(fileName))
             {
                 return processPath;
             }
@@ -419,6 +419,14 @@ public sealed class ProcessClapProbeClient : IClapProbeClient
         throw new InvalidOperationException(
             "Could not locate the dawmerge executable used as the CLAP probe worker.");
     }
+
+    // Unix app hosts can have dots in their names. Stripping arbitrary extensions
+    // would mistake DAWMerge.Tests for the CLI and re-enter the test runner.
+    internal static bool IsWorkerHost(string name) =>
+        name.Equals("dawmerge", StringComparison.OrdinalIgnoreCase) ||
+        name.Equals("dawmerge.exe", StringComparison.OrdinalIgnoreCase) ||
+        name.Equals("DAWMerge.Desktop", StringComparison.OrdinalIgnoreCase) ||
+        name.Equals("DAWMerge.Desktop.exe", StringComparison.OrdinalIgnoreCase);
 
     private static string WriteState(TempWorkspace workspace, string fileName, byte[] state)
     {

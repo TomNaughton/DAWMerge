@@ -14,7 +14,7 @@ public sealed class TempGitRepo : IDisposable
     public TempGitRepo()
     {
         Root = Path.Combine(
-            Path.GetTempPath(),
+            TestPaths.TemporaryRoot,
             "dawmerge-tests-git",
             Guid.NewGuid().ToString("N", CultureInfo.InvariantCulture));
         Directory.CreateDirectory(Root);
