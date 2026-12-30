@@ -11,7 +11,7 @@ dotnet test --solution DAWMerge.slnx -c Release --no-build
 pwsh ./scripts/Publish-Desktop.ps1
 ```
 
-The portable builds are in `artifacts/desktop`. System renderers remain on the user's computer. On each target run `python tests/desktop_package.py <rid> --stress` using its matching runtime identifier. Use Python 3 and a graphical session. On headless Linux prefix with `xvfb-run -a`. Keep the resulting JSON alongside the checksums. The CI workflow supports a manual stress run and retains test packages for seven days.
+The portable builds are in `artifacts/desktop`. System renderers remain on the user's computer. On each target run `python tests/desktop_package.py <rid> --stress` using its matching runtime identifier. Use Python 3 and a graphical session. On headless Linux prefix with `xvfb-run -a`. Keep the generated `<rid>-qualification.json` alongside the checksums. The desktop branch runs the full stress suite on push. CI compares all four reports for identical conflict identifiers and saved bytes. The CI workflow supports a manual stress run and retains test packages for seven days.
 
 ## Evidence by workflow
 
@@ -27,7 +27,7 @@ The portable builds are in `artifacts/desktop`. System renderers remain on the u
 | Sharing | Project policy, Share | Preview exact revisions and destination, check policy and evidence again on confirmation. Verify remote state before retrying. | SharingTests, desktop_vcs.py |
 | Diagnostics | Tools | Run Diagnostics, inspect project settings, repair the specific client or allowlist, then retry. Keep probing opt-in. | CLI and CLAP policy tests |
 
-The package test uses a real local REAPER review, save and resume. It also generates display rows through 12,500 conflicts. The 600-member group must leave 401 open out of 1,000. Separate worker stress runs use synthetic REAPER files with deterministic track IDs and names containing Unicode. They compare conflict IDs, exact saved bytes and original inputs, with five timings per workload including worker startup. The nearest-rank 95th percentile with five runs is the maximum. Treat these as observations for the measured machine.
+The package test opens two independent desktop windows. Both check dialog names, analyze matching synthetic WAVs without starting playback, reject mismatched durations and complete a real local REAPER review, save and resume. The worker also resolves both sides of Ableton Live and DAWproject conflicts under long Unicode paths and checks that a one-sided edit keeps the original container bytes. It also generates display rows through 12,500 conflicts. The 600-member group must leave 401 open out of 1,000. Separate worker stress runs use synthetic REAPER files with deterministic track IDs and names containing Unicode. They compare conflict IDs, exact saved bytes and original inputs, with five timings per workload including worker startup. The nearest-rank 95th percentile with five runs is the maximum. Treat these as observations for the measured machine.
 
 Run `python tests/desktop_vcs.py <executable>` with Git and Git LFS available. For Perforce add `--perforce` with p4 and p4d installed in a disposable environment. The helper creates a local test depot on loopback and a synthetic workspace. No third-party VCS binaries are distributed. Hosted credentials, expired tickets and a multi-user server require separate environment checks.
 

@@ -41,7 +41,7 @@
 <p>After an interrupted push or submit, inspect the remote branch or numbered changelist before retrying. Use Project policy to check sharing requirements.</p></details>
 <p class="muted" id="guideVersion"></p>
 </dialog>
-<dialog id="progressDialog"><h2 id="activity">Working…</h2><progress aria-label="Working"></progress><button id="stop">Cancel</button></dialog>
+<dialog id="progressDialog" aria-labelledby="activity"><h2 id="activity">Working…</h2><progress aria-label="Working"></progress><button id="stop">Cancel</button></dialog>
 <section id="project">
 <div class="hero">
 <small>NEW SESSION</small><h1>Merge a project<span>.</span></h1>
@@ -169,7 +169,7 @@
 <form id="editSettings" hidden><p id="configSource"></p><div id="configFields"></div>
 <button class="primary">Review and save settings</button></form>
 </div>
-<dialog id="shareReview"><small id="level"></small><h2 id="shareTitle"></h2><div id="shareItems"></div>
+<dialog id="shareReview" aria-labelledby="shareTitle"><small id="level"></small><h2 id="shareTitle"></h2><div id="shareItems"></div>
 <p id="shareNote"></p><label id="ackBox"><input type="checkbox" id="ack">I reviewed the warnings and missing evidence for these versions.</label>
 <div class="row"><button id="cancelShare">Cancel</button><button id="publish" class="primary">Share now</button></div></dialog>
 </section>
@@ -178,8 +178,8 @@
 <p id="build"></p></section>
 <pre id="result" hidden tabindex="0"></pre>
 </main>
-<dialog id="picker"><div class="row"><h2 id="pickTitle"></h2><button id="close">Cancel</button></div>
+<dialog id="picker" aria-labelledby="pickTitle"><div class="row"><h2 id="pickTitle"></h2><button id="close">Cancel</button></div>
 <div class="row"><button id="up">↑ Parent</button><button id="folder">Choose folder</button></div>
 <p id="location"></p><div id="entries"></div></dialog>
-<dialog id="batch"><h2>Preview group</h2><p id="impact"></p><div id="members"></div><div class="row"><button id="cancel">Cancel</button><button id="confirm" class="primary">Confirm choices</button></div></dialog>
+<dialog id="batch" aria-labelledby="batchTitle"><h2 id="batchTitle">Preview group</h2><p id="impact"></p><div id="members"></div><div class="row"><button id="cancel">Cancel</button><button id="confirm" class="primary">Confirm choices</button></div></dialog>
 </body></html>

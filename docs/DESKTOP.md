@@ -28,7 +28,7 @@ Group previews include visible unresolved field conflicts with a matching track,
 
 **Save a copy** defaults to a fresh destination. Replacing an existing file requires explicit confirmation. Keep the sources available for rechecking. **Save review** writes a standalone snapshot including private project inputs and decisions to the local application data folder under `DAWMerge/Reviews`. **Resume a review** revalidates the originals. Uncheckpointed changes are in memory only. There is no automatic cleanup of review folders.
 
-**Audio** compares two user-selected WAV renders at the playback device's sample rate. The difference monitor applies half gain. Auditioning never certifies a merge. **Verify audio** stores a review and runs verification for that snapshot. Check coverage, warnings and the offline report. A snapshot verdict does not authorize sharing an arbitrary file.
+**Audio** compares two user-selected WAV renders at 48 kHz. The app resamples both renders for inspection. You can view waveforms and analyze a selection without an output device. Press Play to connect to your system output, including after switching devices. The difference monitor applies half gain. Auditioning never certifies a merge. **Verify audio** stores a review and runs verification for that snapshot. Check coverage, warnings and the offline report. A snapshot verdict does not authorize sharing an arbitrary file.
 
 Use zoom, loop and A/B switching to inspect a passage. Select a shorter passage if analysis exceeds 2.5 million channel samples. For verification, attach the matching renders to the review and inspect per-track coverage and clips. A missing render is never proof that the mix sounds correct.
 

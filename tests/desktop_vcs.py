@@ -166,7 +166,8 @@ if __name__ == "__main__":
     parser.add_argument("--perforce", action="store_true")
     args = parser.parse_args()
     with tempfile.TemporaryDirectory() as directory:
-        folder = Path(directory)
+        folder = Path(directory).resolve()
+        directory = str(folder)
         isolated = {k: v for k, v in os.environ.items() if not k.startswith(("P4", "GIT_", "DAWMERGE_"))}
         isolated.update(HOME=directory, XDG_CONFIG_HOME=directory, XDG_DATA_HOME=directory, PWD=directory)
         (perforce_test if args.perforce else git_test)(args.executable.resolve(), folder, isolated)

@@ -1,6 +1,34 @@
 // Embedded only into the isolated --window-check document.
 async function qualifyWindow() {
   const check = (ok, label) => { if (!ok) throw Error(label); };
+  for (const dialog of document.querySelectorAll("dialog")) {
+    check(document.getElementById(dialog.getAttribute("aria-labelledby")), "Unnamed dialog " + dialog.id);
+  }
+  function tone(frames) {
+    const data = new DataView(new ArrayBuffer(44 + frames*2));
+    const tag = (at, value) => [...value].forEach((c,i) => data.setUint8(at+i,c.charCodeAt(0)));
+    tag(0,"RIFF"); tag(8,"WAVEfmt "); tag(36,"data");
+    for (const [at,value] of [[4,36+frames*2],[16,16],[24,48000],[28,96000],[40,frames*2]])
+      data.setUint32(at,value,true);
+    for (const [at,value] of [[20,1],[22,1],[32,2],[34,16]]) data.setUint16(at,value,true);
+    for (let i=0;i<frames;i++) data.setInt16(44+i*2,8000*Math.sin(i*Math.PI/50),true);
+    return new File([data.buffer],"tone.wav",{type:"audio/wav"});
+  }
+  const reference = tone(48000);
+  await window.openClips([reference,tone(48000)]);
+  check(!$("measure").disabled, $("audioInfo").textContent);
+  const playback = window.AudioContext;
+  try {
+    window.AudioContext = class { constructor() { throw Error("Offline output"); } };
+    await $("play").onclick();
+    check($("status").textContent.includes("Playback unavailable") && !$("measure").disabled,
+      "Missing output blocked analysis");
+  } finally { window.AudioContext = playback; }
+  await $("measure").onclick();
+  check($("metrics").textContent.includes("Correlation 1.00"), "Identical renders differ");
+  await window.openClips([reference,tone(24000)]);
+  check($("measure").disabled && $("play").disabled && !$("metrics").textContent &&
+    $("audioInfo").textContent.includes("durations differ"), "Misaligned renders left stale evidence");
   await loadReview("review", {paths:samplePaths});
   check(session.conflicts.length === 1 && $("save").disabled, "Expected a volume conflict");
   const sample = current;

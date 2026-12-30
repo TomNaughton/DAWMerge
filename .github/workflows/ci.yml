@@ -53,13 +53,17 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y libwebkit2gtk-4.1-0 xvfb xauth git-lfs desktop-file-utils
 
+      - name: Check macOS Git LFS
+        if: runner.os == 'macOS'
+        run: git lfs version || brew install git-lfs
+
       - name: Build and exercise desktop archive
         shell: pwsh
         run: |
           $rid = [System.Runtime.InteropServices.RuntimeInformation]::RuntimeIdentifier
           ./scripts/Publish-Desktop.ps1 -Runtime $rid
           $options = @()
-          if ('${{ inputs.stress }}' -eq 'true') { $options += '--stress' }
+          if ('${{ inputs.stress }}' -eq 'true' -or ('${{ github.event_name }}' -eq 'push' -and $env:GITHUB_REF -eq 'refs/heads/feat/step-20-desktop')) { $options += '--stress' }
           if ($IsWindows) { python tests/desktop_package.py $rid @options }
           elseif ($IsLinux) { xvfb-run -a python3 tests/desktop_package.py $rid @options }
           else { python3 tests/desktop_package.py $rid @options }
@@ -89,7 +93,18 @@ jobs:
           hdiutil attach -readonly -nobrowse -mountpoint "$mount" artifacts/desktop/*-test.dmg
           trap 'hdiutil detach "$mount"' EXIT
           ditto "$mount/DAWMerge.app" "$RUNNER_TEMP/DAWMerge.app"
-          python3 -B tests/desktop_vcs.py "$RUNNER_TEMP/DAWMerge.app/Contents/MacOS/DAWMerge.Desktop"
+          codesign --verify --deep --strict "$RUNNER_TEMP/DAWMerge.app"
+          exe="$RUNNER_TEMP/DAWMerge.app/Contents/MacOS/DAWMerge.Desktop"
+          python3 -c 'import subprocess,sys; subprocess.run([sys.argv[1],"--window-check"], check=True, timeout=90)' "$exe"
+          python3 -B tests/desktop_vcs.py "$exe"
+
+      - name: Retain qualification results
+        uses: actions/upload-artifact@v4
+        with:
+          name: results-${{ matrix.os }}
+          path: artifacts/desktop/*-qualification.json
+          if-no-files-found: error
+          retention-days: 7
 
       - name: Retain native packages for qualification
         uses: actions/upload-artifact@v4
@@ -104,10 +119,22 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
+  compare-desktop:
+    name: Compare native desktop results
+    needs: build-test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: results-*
+          path: results
+          merge-multiple: true
+      - run: python3 tests/compare_desktop.py results
+
   native-clap-linux:
     name: native CLAP test plugin (ubuntu-latest)
     runs-on: ubuntu-latest
-    continue-on-error: true
     steps:
       - name: Checkout
         uses: actions/checkout@v4

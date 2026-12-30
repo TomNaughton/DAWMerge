@@ -2,6 +2,7 @@
 (() => {
   let context, analyser, duration = 0, offset = 0, started = 0, generation = 0;
   let tracks = [], playing = [], frame, spectrum;
+  let playAttempt = 0;
   const scope = $("scope"), ctx = scope.getContext("2d");
   const colors = ["#ba9aff", "#62d8ff"];
   let first = 0, last = 0;
@@ -32,15 +33,28 @@
     return $("loop").checked && last > first ? first + (t-first) % (last-first) : Math.min(last, t);
   }
   function stop() {
+    playAttempt++;
     offset = position();
     for (const {node, gain} of playing) {
       node.stop(); node.disconnect(); gain.disconnect();
     }
     playing = [];
     cancelAnimationFrame(frame);
+    $("spectrum").getContext("2d").clearRect(0,0,1200,100);
     $("play").textContent = "Play";
   }
   window.stopMonitor = stop;
+  function releaseOutput() {
+    stop();
+    const previous = context;
+    context = analyser = spectrum = null;
+    if (previous && previous.state !== "closed") previous.close().catch(() => {});
+  }
+  navigator.mediaDevices?.addEventListener("devicechange", () => {
+    if (!context) return;
+    releaseOutput();
+    status("Audio devices changed. Press Play to reconnect to the system output.");
+  });
   function adjust() {
     const side = $("source").selectedIndex;
     playing.forEach(({gain}, i) => {
@@ -121,20 +135,18 @@
   async function load() {
     const run = ++generation;
     stop(); duration = offset = first = last = 0; draw(0);
+    tracks = []; envelopes = [];
+    $("time").textContent = "0.00 s";
+    $("from").value = $("to").value = $("scrub").value = 0;
     $("metrics").replaceChildren();
     $("play").disabled = $("measure").disabled = true;
     const files = [$("a").files[0], $("b").files[0]];
     $("audioInfo").textContent = "Select two WAV files with matching duration and channel count.";
     if (!files.every(Boolean)) return;
     try {
-      if (!context) {
-        context = new AudioContext();
-        analyser = context.createAnalyser();
-        analyser.fftSize = 1024;
-        spectrum = new Uint8Array(analyser.frequencyBinCount);
-        analyser.connect(context.destination);
-      }
-      const decoded = await Promise.all(files.map(async f => context.decodeAudioData(await f.arrayBuffer())));
+      // Decoding and measurements must work with no sound card or playback permission.
+      const decoder = new OfflineAudioContext(2, 1, 48000);
+      const decoded = await Promise.all(files.map(async f => decoder.decodeAudioData(await f.arrayBuffer())));
       if (run !== generation) return;
       if (decoded[0].length !== decoded[1].length || decoded[0].numberOfChannels !== decoded[1].numberOfChannels)
         throw Error("Channel counts or durations differ. Choose aligned renders for comparison.");
@@ -145,7 +157,7 @@
       $("from").value = 0; $("to").value = duration;
       $("scrub").max = duration; $("scrub").value = 0;
       const levels = envelopes.map(p => (20*Math.log10(Math.max(...p))).toFixed(1));
-      $("audioInfo").textContent = "Monitor at " + context.sampleRate + " Hz · Peaks " + levels.join(" / ") +
+      $("audioInfo").textContent = "Analysis at " + decoder.sampleRate + " Hz · Peaks " + levels.join(" / ") +
         " dBFS · Difference attenuated by 6 dB";
       $("play").disabled = $("measure").disabled = false;
       draw(0);
@@ -163,8 +175,34 @@
     await load();
   };
   $("play").onclick = async () => {
-    await context.resume();
-    if (playing.length) stop(); else start();
+    if (playing.length) return stop();
+    const attempt = ++playAttempt;
+    let timeout;
+    try {
+      if (!context || context.state === "closed") {
+        context = new AudioContext();
+        analyser = context.createAnalyser();
+        analyser.fftSize = 1024;
+        spectrum = new Uint8Array(analyser.frequencyBinCount);
+        analyser.connect(context.destination);
+        context.onstatechange = event => {
+          if (event.target === context && playing.length && context.state !== "running") {
+            releaseOutput();
+            status("Playback interrupted. Check the system output and press Play to reconnect.", true);
+          }
+        };
+      }
+      await Promise.race([context.resume(), new Promise((_,reject) => {
+        timeout = setTimeout(() => reject(Error("Output timed out.")), 5000);
+      })]);
+      if (attempt !== playAttempt) return;
+      if (context.state !== "running") throw Error("Output unavailable.");
+      start();
+    } catch (error) {
+      if (attempt !== playAttempt) return;
+      releaseOutput();
+      status("Playback unavailable. Check the system output and retry. Analysis is still available. " + error.message, true);
+    } finally { clearTimeout(timeout); }
   };
   $("source").onchange = adjust;
   $("loop").onchange = () => { if (playing.length) {stop(); start();} };
@@ -176,7 +214,7 @@
     if (resume) start();
   };
   $("measure").onclick = async () => {
-    const rate = context.sampleRate, channels = tracks[0].numberOfChannels;
+    const rate = tracks[0].sampleRate, channels = tracks[0].numberOfChannels;
     const startFrame = Math.round(first*rate), endFrame = Math.round(last*rate);
     const count = (endFrame-startFrame)*channels;
     if (count < 1 || count > 2500000) throw Error("Select up to " + Math.floor(2500000/rate/channels) + " seconds for detailed analysis.");
