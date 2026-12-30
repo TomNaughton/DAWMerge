@@ -94,6 +94,12 @@ public sealed class AdrAndDocsTests
         Assert.Equal(9, totalCount);
         Assert.Equal(8, sourceCount);
         Assert.Equal(1, testCount);
+        foreach (var layer in new[] { "Core", "Native", "Formats", "PluginState", "Audio", "Engine", "Vcs", "Cli" })
+        {
+            Assert.Contains($"src/DAWMerge.{layer}/DAWMerge.{layer}.csproj", projects);
+        }
+
+        Assert.Contains("tests/DAWMerge.Tests/DAWMerge.Tests.csproj", projects);
 
         foreach (var project in projects)
         {

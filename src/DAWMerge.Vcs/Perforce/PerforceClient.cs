@@ -33,9 +33,14 @@ public sealed record P4BaseResult(int ExitCode, byte[] Bytes, string DepotRev, s
 public sealed class PerforceClient
 {
     private readonly PerforceConfig _config;
+    private static StringComparer PathComparer => OperatingSystem.IsWindows() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal;
+    private readonly Dictionary<string, string> _clients = new(PathComparer);
+    private readonly Dictionary<string, (string Server, string User)> _connections = new(PathComparer);
+    private readonly string? _workingDirectory;
 
-    public PerforceClient(PerforceConfig? config = null)
+    public PerforceClient(PerforceConfig? config = null, string? workingDirectory = null)
     {
+        _workingDirectory = workingDirectory;
         _config = config ?? PerforceConfig.Default;
         if (string.IsNullOrWhiteSpace(_config.P4Executable))
         {
@@ -44,6 +49,41 @@ public sealed class PerforceClient
     }
 
     public string Executable => _config.P4Executable;
+
+    public void SelectServer(string root, string server, string user)
+    {
+        var key = Path.TrimEndingDirectorySeparator(Path.GetFullPath(root));
+        _connections[key] = (server, user);
+        _clients.Remove(key);
+    }
+
+    public string? SelectedServer(string root)
+    {
+        var key = Path.TrimEndingDirectorySeparator(Path.GetFullPath(root));
+        return _connections.TryGetValue(key, out var connection) ? connection.Server : null;
+    }
+
+    public void SelectWorkspace(string root, string client)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(client);
+        _clients[Path.TrimEndingDirectorySeparator(Path.GetFullPath(root))] = client;
+    }
+
+    public PerforceClient ForProject(string root, PerforceConfig config)
+    {
+        var copy = new PerforceClient(config, root);
+        if (_connections.TryGetValue(Path.TrimEndingDirectorySeparator(Path.GetFullPath(root)), out var connection))
+        {
+            copy.SelectServer(root, connection.Server, connection.User);
+        }
+
+        if (_clients.TryGetValue(Path.TrimEndingDirectorySeparator(Path.GetFullPath(root)), out var client))
+        {
+            copy.SelectWorkspace(root, client);
+        }
+
+        return copy;
+    }
 
     public int TimeoutMilliseconds => _config.TimeoutSeconds * 1000;
 
@@ -60,13 +100,33 @@ public sealed class PerforceClient
         return RunTextAsync(arguments, workingDirectory, cancellationToken);
     }
 
+    /// <summary>Send an interactive login or a Perforce form on stdin. Never put passwords in argv.</summary>
+    public async Task<P4Result> SendFormAsync(string action, string form, string workingDirectory, CancellationToken token)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(form);
+        string[] arguments = action switch
+        {
+            "login" => ["login"],
+            "client" or "stream" or "change" => [action, "-i"],
+            _ => throw new ArgumentException("Unsupported Perforce form.", nameof(action)),
+        };
+        var result = await RunRawAsync(arguments, workingDirectory, form, token).ConfigureAwait(false);
+        if (action == "login")
+        {
+            return new P4Result(result.ExitCode, result.ExitCode == 0 ? "Signed in." : "",
+                result.ExitCode == 0 ? "" : "Sign-in failed. Check the server, user and authentication method.", result.NotFound);
+        }
+
+        return new P4Result(result.ExitCode, Encoding.UTF8.GetString(result.StdOut), result.StdErr, result.NotFound);
+    }
+
     /// <summary>Runs <c>p4 print -q &lt;depotSpec&gt;</c> and returns the raw file bytes.</summary>
     public async Task<P4PrintResult> PrintAsync(
         string depotSpec,
         CancellationToken cancellationToken = default)
     {
         ArgumentException.ThrowIfNullOrEmpty(depotSpec);
-        var raw = await RunRawAsync(["print", "-q", depotSpec], null, cancellationToken).ConfigureAwait(false);
+        var raw = await RunRawAsync(["print", "-q", depotSpec], null, null, cancellationToken).ConfigureAwait(false);
         return new P4PrintResult(raw.ExitCode, raw.StdOut, raw.StdErr, raw.NotFound);
     }
 
@@ -82,7 +142,7 @@ public sealed class PerforceClient
         string? workingDirectory,
         CancellationToken cancellationToken)
     {
-        var raw = await RunRawAsync(arguments, workingDirectory, cancellationToken).ConfigureAwait(false);
+        var raw = await RunRawAsync(arguments, workingDirectory, null, cancellationToken).ConfigureAwait(false);
         return new P4Result(raw.ExitCode, Encoding.UTF8.GetString(raw.StdOut), raw.StdErr, raw.NotFound);
     }
 
@@ -316,6 +376,7 @@ public sealed class PerforceClient
     private async Task<P4RawResult> RunRawAsync(
         IReadOnlyList<string> arguments,
         string? workingDirectory,
+        string? form,
         CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(arguments);
@@ -333,14 +394,24 @@ public sealed class PerforceClient
             return new P4RawResult(127, [], exception.Message, NotFound: true);
         }
 
-        process.StandardInput.Close();
         var stdoutTask = ReadAllBytesAsync(process.StandardOutput.BaseStream);
         var stderrTask = process.StandardError.ReadToEndAsync(CancellationToken.None);
         using var timeoutSource = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         timeoutSource.CancelAfter(TimeoutMilliseconds);
         try
         {
+            if (form is not null)
+            {
+                await process.StandardInput.WriteLineAsync(form.AsMemory(), timeoutSource.Token).ConfigureAwait(false);
+            }
+
+            process.StandardInput.Close();
             await process.WaitForExitAsync(timeoutSource.Token).ConfigureAwait(false);
+        }
+        catch (IOException)
+        {
+            TryKill(process);
+            throw;
         }
         catch (OperationCanceledException)
         {
@@ -364,13 +435,32 @@ public sealed class PerforceClient
     {
         var startInfo = new ProcessStartInfo
         {
-            WorkingDirectory = workingDirectory ?? Environment.CurrentDirectory,
+            WorkingDirectory = workingDirectory ?? _workingDirectory ?? Environment.CurrentDirectory,
             RedirectStandardOutput = true,
             RedirectStandardError = true,
             RedirectStandardInput = true,
             UseShellExecute = false,
             CreateNoWindow = true,
         };
+        var key = Path.TrimEndingDirectorySeparator(Path.GetFullPath(startInfo.WorkingDirectory));
+        // The Unix client can resolve files using inherited PWD even after chdir.
+        startInfo.Environment["PWD"] = key;
+        var explicitClient = arguments.Count > 0 && arguments[0] == "-c";
+        if (_connections.TryGetValue(key, out var connection))
+        {
+            arguments = ["-p", connection.Server, "-u", connection.User, .. arguments];
+            startInfo.Environment.Remove("P4PASSWD");
+        }
+
+        if (_clients.TryGetValue(key, out var client))
+        {
+            startInfo.Environment["P4CLIENT"] = client;
+            if (!explicitClient && _connections.ContainsKey(key))
+            {
+                arguments = ["-c", client, .. arguments];
+            }
+        }
+
         if (OperatingSystem.IsWindows() && IsBatchFile(Executable))
         {
             startInfo.FileName = "cmd.exe";

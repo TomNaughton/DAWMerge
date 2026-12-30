@@ -833,7 +833,9 @@ public sealed class VerificationService : IVerificationHook
             renderer ??= string.IsNullOrEmpty(entry.Renderer) ? DefaultRenderer : entry.Renderer;
         }
 
-        if (regions.Count == 0)
+        if (regions.Count == 0 || regions.Count != scope.TrackIds.Count ||
+            regions.Exists(region => region.Channels != regions[0].Channels ||
+                region.SampleRate != regions[0].SampleRate || region.FrameCount != regions[0].FrameCount))
         {
             if (findings is not null && scope.TrackIds.Count > 0)
             {
@@ -842,7 +844,9 @@ public sealed class VerificationService : IVerificationHook
                     null,
                     new VerificationFinding(
                         stale ? VerificationFindingCodes.StemsStale : VerificationFindingCodes.StemsMissing,
-                        stale
+                        regions.Count != 0
+                            ? $"Incomplete or incompatible {side.ToToken()} track stems for scope '{scope.ScopeId}'."
+                            : stale
                             ? $"Stems for the {side.ToToken()} side of scope '{scope.ScopeId}' exist only for an older project revision."
                             : $"No stem exists for the {side.ToToken()} side of scope '{scope.ScopeId}'.",
                         VerificationSeverity.Warning,
@@ -876,8 +880,13 @@ public sealed class VerificationService : IVerificationHook
                 frames = info.FrameCount;
             }
 
+            if (startFrame < 0 || startFrame >= info.FrameCount)
+            {
+                return null;
+            }
+
             stream.Position = 0;
-            var region = WavReader.ReadRegion(stream, Math.Max(0L, startFrame), frames);
+            var region = WavReader.ReadRegion(stream, startFrame, frames);
             return region.FrameCount > 0 ? region : null;
         }
         catch (FormatException)
@@ -1340,8 +1349,9 @@ public sealed class VerificationService : IVerificationHook
                 continue;
             }
 
+            // Stems and previews have already been sliced to this scope. Its first frame is local time zero.
             var built = SnippetBuilder.Build(
-                new SnippetScope(scope.Scope.ScopeId, scope.Scope.StartSeconds, scope.Scope.EndSeconds),
+                new SnippetScope(scope.Scope.ScopeId, 0, scope.Scope.EndSeconds - scope.Scope.StartSeconds),
                 sides,
                 new SnippetBuildOptions
                 {
@@ -1353,8 +1363,17 @@ public sealed class VerificationService : IVerificationHook
                     IncludeDelta = true,
                 });
             written += built.Snippets.Count;
+            if (SnippetWritten is not null)
+            {
+                foreach (var snippet in built.Snippets)
+                {
+                    SnippetWritten(snippet);
+                }
+            }
         }
     }
+
+    public Action<SnippetFile>? SnippetWritten { get; init; }
 
     private static SnippetSide SnippetSideFor(AudioSide side)
     {

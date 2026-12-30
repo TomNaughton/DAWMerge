@@ -7,7 +7,7 @@ internal sealed class TestDirectory : IDisposable
     public TestDirectory()
     {
         Root = Path.Combine(
-            Path.GetTempPath(),
+            TestPaths.TemporaryRoot,
             "dawmerge-tests",
             Guid.NewGuid().ToString("N", CultureInfo.InvariantCulture));
         Directory.CreateDirectory(Root);

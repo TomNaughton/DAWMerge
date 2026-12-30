@@ -12,6 +12,13 @@ public static class AtomicFile
     private static readonly UTF8Encoding Utf8NoBom = new(encoderShouldEmitUTF8Identifier: false);
 
     public static void WriteAllBytes(string path, ReadOnlySpan<byte> bytes)
+        => WriteBytes(path, bytes, overwrite: true);
+
+    /// <summary>Publish a new file without replacing an existing or concurrently created target.</summary>
+    public static void WriteNewBytes(string path, ReadOnlySpan<byte> bytes)
+        => WriteBytes(path, bytes, overwrite: false);
+
+    private static void WriteBytes(string path, ReadOnlySpan<byte> bytes, bool overwrite)
     {
         ArgumentException.ThrowIfNullOrEmpty(path);
         var fullPath = Path.GetFullPath(path);
@@ -31,7 +38,7 @@ public static class AtomicFile
                 stream.Flush(flushToDisk: true);
             }
 
-            File.Move(tempPath, fullPath, overwrite: true);
+            File.Move(tempPath, fullPath, overwrite);
         }
         catch
         {

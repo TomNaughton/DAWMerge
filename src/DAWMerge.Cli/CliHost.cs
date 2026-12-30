@@ -3,6 +3,7 @@ using DAWMerge.Cli.Commands;
 using DAWMerge.Cli.Output;
 using DAWMerge.Core.Config;
 using DAWMerge.Core.Errors;
+using DAWMerge.Vcs.Perforce;
 
 namespace DAWMerge.Cli;
 
@@ -12,6 +13,8 @@ namespace DAWMerge.Cli;
 /// </summary>
 public sealed class CliHost
 {
+    public PerforceClient? WorkspaceClient { get; init; }
+
     private readonly TextWriter _stdout;
     private readonly TextWriter _stderr;
     private readonly TextReader _stdin;
@@ -156,7 +159,7 @@ public sealed class CliHost
             _stderr,
             _stdin,
             repoRoot,
-            _stdoutIsConsole && !globals.NoColor);
+            _stdoutIsConsole && !globals.NoColor) { WorkspaceClient = WorkspaceClient };
         return await command.Handler(context, cancellationToken).ConfigureAwait(false);
     }
 

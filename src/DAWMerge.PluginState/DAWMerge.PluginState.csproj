@@ -8,6 +8,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <InternalsVisibleTo Include="DAWMerge.Tests" />
     <ProjectReference Include="..\DAWMerge.Core\DAWMerge.Core.csproj" />
     <ProjectReference Include="..\DAWMerge.Native\DAWMerge.Native.csproj" />
   </ItemGroup>

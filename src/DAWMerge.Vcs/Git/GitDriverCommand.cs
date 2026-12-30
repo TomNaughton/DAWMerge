@@ -49,6 +49,36 @@ public sealed class GitDriverCommand
             return 1;
         }
 
+        var usePointers = LargeFiles.IsPointer(oursBytes);
+        if (usePointers || LargeFiles.IsPointer(baseBytes) || LargeFiles.IsPointer(theirsBytes))
+        {
+            try
+            {
+                baseBytes = LargeFiles.Materialize(repoRoot, baseBytes, cancellationToken);
+                oursBytes = LargeFiles.Materialize(repoRoot, oursBytes, cancellationToken);
+                theirsBytes = LargeFiles.Materialize(repoRoot, theirsBytes, cancellationToken);
+            }
+            catch (Exception ex) when (ex is IOException or InvalidDataException or ArgumentException)
+            {
+                stderr.WriteLine($"dawmerge: {args.RepoRelativePath}: {ex.Message}");
+                return 1;
+            }
+        }
+
+        bool WriteOutput(byte[] merged)
+        {
+            try
+            {
+                var output = usePointers ? LargeFiles.Store(repoRoot, args.RepoRelativePath, merged, cancellationToken) : merged;
+                return TryWriteOurs(args, output, stderr);
+            }
+            catch (Exception ex) when (ex is IOException or InvalidDataException or ArgumentException)
+            {
+                stderr.WriteLine($"dawmerge: {args.RepoRelativePath}: {ex.Message}");
+                return false;
+            }
+        }
+
         var decision = FastPathDecider.Decide(baseBytes, oursBytes, theirsBytes);
         if (decision is FastPathDecision.Identical or FastPathDecision.TakeOurs)
         {
@@ -57,7 +87,7 @@ public sealed class GitDriverCommand
 
         if (decision == FastPathDecision.TakeTheirs)
         {
-            return TryWriteOurs(args, theirsBytes, stderr) ? 0 : 1;
+            return WriteOutput(theirsBytes) ? 0 : 1;
         }
 
         DawmergeConfig config;
@@ -121,7 +151,7 @@ public sealed class GitDriverCommand
                 return 1;
 
             case MergeExitKind.Conflicted:
-                if (!TryWriteOurs(args, result.MergedBytes, stderr))
+                if (!WriteOutput(result.MergedBytes))
                 {
                     return 1;
                 }
@@ -134,7 +164,7 @@ public sealed class GitDriverCommand
                 return 1;
 
             case MergeExitKind.Clean:
-                if (!TryWriteOurs(args, result.MergedBytes, stderr))
+                if (!WriteOutput(result.MergedBytes))
                 {
                     return 1;
                 }

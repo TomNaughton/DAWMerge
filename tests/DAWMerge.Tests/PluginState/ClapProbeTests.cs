@@ -14,6 +14,19 @@ public sealed class ClapProbeTests
 {
     private const int TimeoutMs = 20_000;
 
+    [Theory]
+    [InlineData("dawmerge", true)]
+    [InlineData("dawmerge.exe", true)]
+    [InlineData("DAWMerge.Desktop", true)]
+    [InlineData("DAWMerge.Desktop.exe", true)]
+    [InlineData("DAWMerge.Tests", false)]
+    [InlineData("DAWMerge.Tests.exe", false)]
+    [InlineData("dawmerge.other", false)]
+    public void WorkerHost_MatchesOnlyExecutableNames(string name, bool expected)
+    {
+        Assert.Equal(expected, ProcessClapProbeClient.IsWorkerHost(name));
+    }
+
     [Fact]
     public void Inspect_ThroughWorker_ReturnsThreeParametersWithDisplayStrings()
     {

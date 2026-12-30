@@ -1,5 +1,6 @@
 using DAWMerge.Cli.Output;
 using DAWMerge.Core.Abstractions;
+using DAWMerge.Vcs.Perforce;
 
 namespace DAWMerge.Cli;
 
@@ -43,6 +44,8 @@ public sealed class CommandContext
     public string RepoRoot { get; }
 
     public bool ColorEnabled { get; }
+
+    public PerforceClient? WorkspaceClient { get; init; }
 
     public bool Json => Globals.Json;
 

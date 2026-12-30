@@ -249,6 +249,18 @@ public static class ConfigLoader
             throw new ConfigException("config", path, $"Could not read configuration file '{path}': {exception.Message}", exception);
         }
 
+        return ApplyJson(config, path, warnings, text);
+    }
+
+    /// <summary>Validate a proposed project configuration before it is published.</summary>
+    public static void ValidateJson(string text)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        _ = ApplyJson(DawmergeConfig.Default, "project configuration", [], text);
+    }
+
+    private static DawmergeConfig ApplyJson(DawmergeConfig config, string path, List<string> warnings, string text)
+    {
         JsonDocument document;
         try
         {

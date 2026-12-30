@@ -7,12 +7,17 @@ using DAWMerge.Tests.Fixtures;
 
 namespace DAWMerge.Tests.Perf;
 
+// GC.GetTotalMemory and the timed merge need an otherwise idle test process.
+[CollectionDefinition("ALS pipeline", DisableParallelization = true)]
+public sealed class AlsPipelineTestGroup;
+
 /// <summary>
 /// Large ALS pipeline performance gate: 20 tracks × 40 clips × 64 notes × 10 devices with long
 /// parameter blocks (XML ≥ 200,000 lines). Measures decode+lift+disjoint merge+patch+encode
 /// through <see cref="MergeOrchestrator"/>: ceiling 20 s and allocated memory below 1 GB.
 /// </summary>
 [Trait("Category", "Perf")]
+[Collection("ALS pipeline")]
 public sealed class LargeAlsPipelineTests
 {
     private const int TrackCount = 20;
